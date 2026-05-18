@@ -313,6 +313,25 @@ async def get_campaigns(current_user: User = Depends(require_viewer), db: Sessio
         })
     return res
 
+@app.post("/brain/chat")
+@limiter.limit("10/minute")
+async def brain_chat(request: Request, goal: str, current_user: User = Depends(require_marketer)):
+    """Conversational entry point for multi-agent strategy development."""
+    try:
+        result = await brain.process_goal(goal)
+        return result
+    except Exception as e:
+        logger.error(f"Brain Chat failure: {str(e)}")
+        raise HTTPException(status_code=500, detail="The Brain is currently unavailable.")
+
+@app.post("/generate_creative")
+@limiter.limit("10/minute")
+async def generate_creative(request: Request, hook: str, age: str, platform: str, current_user: User = Depends(require_marketer)):
+    """Generates a Neuro-Native asset prompt based on a hook."""
+    audience_params = {"age": age, "platform": platform}
+    prompt = brain.strategist.imagine_asset(hook, audience_params)
+    return {"generation_prompt": prompt, "status": "In future versions, this will trigger Flux/Replicate API directly."}
+
 @app.post("/chat/{task_id}")
 @limiter.limit("20/minute")
 async def chat_with_neuro(request: Request, task_id: str, query: str, current_user: User = Depends(require_marketer), db: Session = Depends(get_db)):

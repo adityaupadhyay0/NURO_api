@@ -39,7 +39,7 @@ with st.sidebar:
 
 # Application Navigation
 st.title("🧠 Neuro-Agent Command Center")
-tab0, tab1, tab_batch, tab_hooks, tab_spy, tab2, tab3, tab4 = st.tabs(["🤖 Campaign Brain", "🚀 Predict & Optimize", "📊 Batch Ranking", "✍️ Hook Generator", "🕵️ Competitor Spy", "⚔️ Creative Battle Royale", "📊 Creative Strategy", "📉 Prediction vs. Reality"])
+tab0, tab1, tab_batch, tab_hooks, tab_lab, tab_spy, tab2, tab3, tab4 = st.tabs(["🤖 Campaign Brain", "🚀 Predict & Optimize", "📊 Batch Ranking", "✍️ Hook Generator", "🎨 Neuro-Lab", "🕵️ Competitor Spy", "⚔️ Creative Battle Royale", "📊 Creative Strategy", "📉 Prediction vs. Reality"])
 
 with tab0:
     st.header("🤖 Conversational Campaign Brain")
@@ -56,14 +56,20 @@ with tab0:
         with st.chat_message("user"): st.markdown(goal)
 
         with st.spinner("Agents are collaborating..."):
-            # Mock agent collaboration for UI
-            time.sleep(2)
-            response = f"I've coordinated with the **Neuro-Analyst** and **Creative Strategist**. For your goal: '{goal}', I recommend focusing on 'High-Urgency' hooks. \n\n**Proposed Plan:** \n1. Analyze top 3 competitor URLs. \n2. Generate 5 variations of the 'Scroll-Stop' hook. \n3. Optimize the landing page for 'Clarity'."
-            st.session_state.messages.append({"role": "assistant", "content": response})
-            with st.chat_message("assistant"):
-                st.markdown(response)
-                if st.button("🚀 1-Click Execute Strategy"):
-                    st.success("Execution started! Check the strategy tab for the full report.")
+            try:
+                resp = requests.post(f"{API_URL}/brain/chat", params={"goal": goal})
+                if resp.status_code == 200:
+                    data = resp.json()
+                    response = data["response"]
+                    st.session_state.messages.append({"role": "assistant", "content": response})
+                    with st.chat_message("assistant"):
+                        st.markdown(response)
+                        if st.button("🚀 1-Click Execute Strategy"):
+                            st.success("Execution started! Strategy has been prioritized.")
+                else:
+                    st.error(f"Brain Error: {resp.text}")
+            except Exception as e:
+                st.error(f"Connection failed: {e}")
 
 with tab1:
     col1, col2 = st.columns([1, 2])
@@ -207,6 +213,30 @@ with tab_spy:
                 st.info("Spying in progress...")
         except:
             pass
+
+with tab_lab:
+    st.header("🎨 Neuro-Native Creative Lab")
+    st.markdown("Generate high-fidelity visual prompts and assets optimized for specific neural peaks.")
+
+    lab_hook = st.text_area("Input Hook or Strategy", "Stop scrolling and look at this wrinkle-free skin.")
+
+    col_l1, col_l2 = st.columns(2)
+    l_age = col_l1.selectbox("Lab Age", ["18-24", "25-34", "35-44", "45-54", "55+"])
+    l_plat = col_l2.selectbox("Lab Platform", ["Meta", "TikTok", "YouTube", "Instagram"])
+
+    if st.button("🎨 Imagine Asset", type="primary"):
+        with st.spinner("Creative Strategist is dreaming..."):
+            try:
+                l_res = requests.post(f"{API_URL}/generate_creative", params={
+                    "hook": lab_hook,
+                    "age": l_age,
+                    "platform": l_plat
+                }).json()
+                st.subheader("🖼 Generation Strategy")
+                st.markdown(f'<div class="ai-card">{l_res["generation_prompt"]}</div>', unsafe_allow_html=True)
+                st.info(f"💡 {l_res['status']}")
+            except:
+                st.error("Generation failed.")
 
 with tab_hooks:
     st.header("✍️ AI Scroll-Stop Hook Generator")

@@ -13,6 +13,8 @@ from core.database import init_db, SessionLocal, User
 from core.auth import get_password_hash
 
 client = TestClient(app)
+# Disable rate limiting for tests
+app.state.limiter.enabled = False
 
 @pytest.fixture(scope="module", autouse=True)
 def setup_db():
@@ -137,3 +139,46 @@ def test_analyze_batch_mocked(mock_engine):
     data = response.json()
     assert "task_ids" in data
     assert len(data["task_ids"]) == 2
+
+@patch("app.brain")
+def test_brain_chat_endpoint(mock_brain):
+    from unittest.mock import AsyncMock
+    token = get_token("marketer", "marketer123")
+    mock_brain.process_goal = AsyncMock(return_value={
+        "response": "Collaborated with agents.",
+        "involved_agents": ["Neuro-Analyst Scientist"],
+        "agent_outputs": {"neuro": "Output"}
+    })
+
+    response = client.post(
+        "/brain/chat",
+        params={"goal": "Optimize for Gen Z"},
+        headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert "response" in data
+    assert "involved_agents" in data
+    mock_brain.process_goal.assert_called_once_with("Optimize for Gen Z")
+
+def test_generate_creative_endpoint():
+    token = get_token("marketer", "marketer123")
+
+    with patch("app.brain.strategist.imagine_asset") as mock_imagine:
+        mock_imagine.return_value = "Generated Prompt"
+
+        response = client.post(
+            "/generate_creative",
+            params={
+                "hook": "Test Hook",
+                "age": "18-24",
+                "platform": "TikTok"
+            },
+            headers={"Authorization": f"Bearer {token}"}
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["generation_prompt"] == "Generated Prompt"
+        mock_imagine.assert_called_once()
