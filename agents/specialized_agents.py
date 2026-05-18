@@ -67,6 +67,17 @@ class CreativeStrategist(BaseAgent):
         prompt = f"Based on this neuro-analysis: {analysis}, develop a creative strategy for this audience: {json.dumps(audience_params)}"
         return self._generate(prompt, context=context)
 
+    def imagine_asset(self, hook, target_audience, context=None):
+        """Prepare a high-fidelity visual asset prompt based on neuro-optimized hooks."""
+        prompt = f"""
+        Given this hook: "{hook}" and target audience: {json.dumps(target_audience)},
+        create a high-fidelity 'Neuro-Native' visual generation prompt for Flux/Midjourney.
+        Focus on elements that spike 'Attention' and 'Emotional Saliency' specifically for this demographic.
+
+        Return the generation prompt as a string.
+        """
+        return self._generate(prompt, context=context)
+
 class MediaBuyer(BaseAgent):
     def __init__(self):
         super().__init__(
