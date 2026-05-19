@@ -39,7 +39,17 @@ with st.sidebar:
 
 # Application Navigation
 st.title("🧠 Neuro-Agent Command Center")
-tab0, tab1, tab_batch, tab_hooks, tab_spy, tab2, tab3, tab4 = st.tabs(["🤖 Campaign Brain", "🚀 Predict & Optimize", "📊 Batch Ranking", "✍️ Hook Generator", "🕵️ Competitor Spy", "⚔️ Creative Battle Royale", "📊 Creative Strategy", "📉 Prediction vs. Reality"])
+tab0, tab1, tab_batch, tab_hooks, tab_lab, tab_spy, tab2, tab3, tab4 = st.tabs([
+    "🤖 Campaign Brain",
+    "🚀 Predict & Optimize",
+    "📊 Batch Ranking",
+    "✍️ Hook Generator",
+    "🧪 Neuro-Lab",
+    "🕵️ Competitor Spy",
+    "⚔️ Creative Battle Royale",
+    "📊 Creative Strategy",
+    "📉 Prediction vs. Reality"
+])
 
 with tab0:
     st.header("🤖 Conversational Campaign Brain")
@@ -51,19 +61,23 @@ with tab0:
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]): st.markdown(msg["content"])
 
-    if goal := st.chat_input("Enter your marketing goal..."):
+    if goal := st.chat_input("Enter your marketing goal...", key="brain_chat_input"):
         st.session_state.messages.append({"role": "user", "content": goal})
         with st.chat_message("user"): st.markdown(goal)
 
-        with st.spinner("Agents are collaborating..."):
-            # Mock agent collaboration for UI
-            time.sleep(2)
-            response = f"I've coordinated with the **Neuro-Analyst** and **Creative Strategist**. For your goal: '{goal}', I recommend focusing on 'High-Urgency' hooks. \n\n**Proposed Plan:** \n1. Analyze top 3 competitor URLs. \n2. Generate 5 variations of the 'Scroll-Stop' hook. \n3. Optimize the landing page for 'Clarity'."
-            st.session_state.messages.append({"role": "assistant", "content": response})
-            with st.chat_message("assistant"):
-                st.markdown(response)
-                if st.button("🚀 1-Click Execute Strategy"):
-                    st.success("Execution started! Check the strategy tab for the full report.")
+        with st.spinner("Agents are collaborating (Multi-Agent reasoning)..."):
+            try:
+                resp = requests.post(f"{API_URL}/brain/chat", params={"goal": goal})
+                if resp.status_code == 200:
+                    data = resp.json()
+                    response = data["response"]
+                    st.session_state.messages.append({"role": "assistant", "content": response})
+                    with st.chat_message("assistant"):
+                        st.markdown(response)
+                else:
+                    st.error(f"Brain Error: {resp.text}")
+            except Exception as e:
+                st.error(f"Failed to connect to Campaign Brain: {e}")
 
 with tab1:
     col1, col2 = st.columns([1, 2])
@@ -226,6 +240,27 @@ with tab_hooks:
                 st.markdown(f'<div class="ai-card">{h_res["hooks"]}</div>', unsafe_allow_html=True)
             except:
                 st.error("Hook generation failed.")
+
+with tab_lab:
+    st.header("🧪 Neuro-Lab: Creative Asset Generation")
+    st.markdown("Generate high-fidelity visual asset prompts based on your neuro-optimized hooks.")
+
+    gen_hook = st.text_area("Winning Hook or Strategy", help="Paste a hook generated from the Hook Generator or your own winning angle.")
+    gen_context = st.text_input("Additional Context (Optional)", placeholder="e.g., Cyberpunk style, daylight, TikTok aspect ratio")
+
+    if st.button("🎨 Imagine Asset Prompt", type="primary"):
+        with st.spinner("Creative Strategist is visualizing..."):
+            try:
+                resp = requests.post(f"{API_URL}/generate_creative", params={"hook": gen_hook, "context": gen_context})
+                if resp.status_code == 200:
+                    visual_prompt = resp.json()["visual_prompt"]
+                    st.subheader("🖼 Visual Asset Prompt")
+                    st.code(visual_prompt, language="text")
+                    st.info("Use this prompt in Flux, Midjourney, or Runway to generate your creative.")
+                else:
+                    st.error(f"Generation Error: {resp.text}")
+            except Exception as e:
+                st.error(f"Failed to connect to Neuro-Lab: {e}")
 
 with tab_batch:
     st.header("📊 Batch Creative Ranking")
