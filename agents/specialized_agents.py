@@ -67,6 +67,22 @@ class CreativeStrategist(BaseAgent):
         prompt = f"Based on this neuro-analysis: {analysis}, develop a creative strategy for this audience: {json.dumps(audience_params)}"
         return self._generate(prompt, context=context)
 
+    def imagine_asset(self, hook, context=None):
+        """Generates a high-fidelity visual asset prompt (Flux/Midjourney) based on neuro-optimized hooks."""
+        prompt = f"""
+        Based on this high-performance hook: "{hook}",
+        generate a detailed visual asset prompt for an AI image/video generator (like Flux, Midjourney, or Runway).
+
+        The prompt should be:
+        1. High-fidelity and cinematic.
+        2. Focused on triggering the specific neural responses identified in the hook.
+        3. Include details on lighting, composition, and 'vibe'.
+        4. Optimized for the platform context if provided.
+
+        Output only the visual prompt.
+        """
+        return self._generate(prompt, context=context)
+
 class MediaBuyer(BaseAgent):
     def __init__(self):
         super().__init__(
