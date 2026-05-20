@@ -12,6 +12,7 @@ from app import app
 from core.database import init_db, SessionLocal, User
 from core.auth import get_password_hash
 
+app.state.limiter.enabled = False
 client = TestClient(app)
 
 @pytest.fixture(scope="module", autouse=True)
@@ -137,3 +138,21 @@ def test_analyze_batch_mocked(mock_engine):
     data = response.json()
     assert "task_ids" in data
     assert len(data["task_ids"]) == 2
+
+@patch("app.brain")
+def test_generate_creative_mocked(mock_brain):
+    token = get_token("marketer", "marketer123")
+    mock_brain.strategist.imagine_asset.return_value = "Mocked Visual Brief"
+
+    response = client.post(
+        "/generate_creative",
+        params={
+            "hook": "Test hook",
+            "age": "25-34",
+            "platform": "Meta"
+        },
+        headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"visual_brief": "Mocked Visual Brief"}

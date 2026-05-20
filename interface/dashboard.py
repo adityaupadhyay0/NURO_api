@@ -39,7 +39,7 @@ with st.sidebar:
 
 # Application Navigation
 st.title("🧠 Neuro-Agent Command Center")
-tab0, tab1, tab_batch, tab_hooks, tab_spy, tab2, tab3, tab4 = st.tabs(["🤖 Campaign Brain", "🚀 Predict & Optimize", "📊 Batch Ranking", "✍️ Hook Generator", "🕵️ Competitor Spy", "⚔️ Creative Battle Royale", "📊 Creative Strategy", "📉 Prediction vs. Reality"])
+tab0, tab1, tab_batch, tab_hooks, tab_lab, tab_spy, tab2, tab3, tab4 = st.tabs(["🤖 Campaign Brain", "🚀 Predict & Optimize", "📊 Batch Ranking", "✍️ Hook Generator", "🧪 Neuro-Lab", "🕵️ Competitor Spy", "⚔️ Creative Battle Royale", "📊 Creative Strategy", "📉 Prediction vs. Reality"])
 
 with tab0:
     st.header("🤖 Conversational Campaign Brain")
@@ -226,6 +226,37 @@ with tab_hooks:
                 st.markdown(f'<div class="ai-card">{h_res["hooks"]}</div>', unsafe_allow_html=True)
             except:
                 st.error("Hook generation failed.")
+
+with tab_lab:
+    st.header("🧪 Neuro-Lab: Creative Asset Generation")
+    st.markdown("Translate neuro-optimized hooks into high-fidelity production briefs for Flux/Midjourney.")
+
+    lab_hook = st.text_area("Neuro-Optimized Hook", "e.g., 'Stop wasting money on skincare that doesn't work. See results in 7 days.'")
+
+    col_l1, col_l2 = st.columns(2)
+    with col_l1:
+        l_age = st.selectbox("Lab Age", ["18-24", "25-34", "35-44", "45-54", "55+"])
+        l_plat = st.selectbox("Lab Platform", ["Meta", "TikTok", "YouTube", "LinkedIn"])
+    with col_l2:
+        l_ind = st.selectbox("Lab Industry", ["D2C", "SaaS", "Info Products", "Professional Services"])
+        l_persona = st.text_input("Lab Persona (Optional)")
+
+    if st.button("🎨 Imagine Creative Asset", type="primary"):
+        with st.spinner("Generating Production Brief..."):
+            try:
+                params = {
+                    "hook": lab_hook,
+                    "age": l_age,
+                    "platform": l_plat,
+                    "industry": l_ind,
+                    "persona": l_persona
+                }
+                l_res = requests.post(f"{API_URL}/generate_creative", params=params).json()
+                st.subheader("🎬 Visual Production Brief")
+                st.markdown(f'<div class="ai-card">{l_res["visual_brief"]}</div>', unsafe_allow_html=True)
+                st.balloons()
+            except:
+                st.error("Creative generation failed.")
 
 with tab_batch:
     st.header("📊 Batch Creative Ranking")

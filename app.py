@@ -259,6 +259,22 @@ async def generate_hooks(request: Request, product_desc: str, age: str, platform
     hooks = brain.strategist._generate(f"Generate 5 high-performance hooks for: {product_desc} targeting {json.dumps(audience_params)}")
     return {"hooks": hooks}
 
+@app.post("/generate_creative")
+@limiter.limit("10/minute")
+async def generate_creative(
+    request: Request,
+    hook: str,
+    age: str = "25-34",
+    platform: str = "Meta",
+    industry: str = "D2C",
+    persona: str = None,
+    current_user: User = Depends(require_marketer)
+):
+    """Generates a high-fidelity visual production brief based on a neuro-optimized hook."""
+    audience_params = {"age": age, "platform": platform, "industry": industry, "persona": persona}
+    brief = brain.strategist.imagine_asset(hook, audience_params)
+    return {"visual_brief": brief}
+
 @app.get("/results/{task_id}")
 async def get_results(task_id: str, current_user: User = Depends(require_viewer), db: Session = Depends(get_db)):
     task = db.query(AnalysisTask).filter(AnalysisTask.id == task_id).first()
