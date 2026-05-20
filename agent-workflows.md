@@ -13,5 +13,11 @@
 3. **NeuroEngine:** Applies these dynamic multipliers to the raw TRIBE v2 activations to calibrate marketing KPIs specifically for that persona.
 4. **Calibration:** The system provides a "Persona Match Score" reflected in the Winning Probability.
 
+## Neuro-Native Generation Workflow
+1. **Input:** User provides a neuro-optimized hook (from previous analysis) and an audience persona.
+2. **Creative Strategist:** Uses `imagine_asset` to translate abstract neural goals (e.g., "Maximize Reward") into concrete visual production parameters.
+3. **Parameters:** Generates lighting, cinematic style, color palette, and composition instructions optimized for the target neural peak.
+4. **Output:** Provides high-fidelity prompts compatible with Flux, Midjourney, or Runway for asset production.
+
 ## Dynamic Selection
-- Work in progress: Implementing logic to select agents based on keywords in the user's goal (e.g., "competitor" triggers the Spy module and Neuro-Analyst).
+- Completed: Implemented LLM-powered dynamic agent orchestration in `CampaignBrain._orchestrate_plan`.
