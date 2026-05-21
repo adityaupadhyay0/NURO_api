@@ -67,6 +67,24 @@ class CreativeStrategist(BaseAgent):
         prompt = f"Based on this neuro-analysis: {analysis}, develop a creative strategy for this audience: {json.dumps(audience_params)}"
         return self._generate(prompt, context=context)
 
+    def imagine_asset(self, hook, strategy, style_params=None, context=None):
+        """Generates high-fidelity visual production parameters for an asset based on a hook and strategy."""
+        style_str = f"\nStyle Requirements: {json.dumps(style_params)}" if style_params else ""
+        prompt = f"""
+        Transform this hook into a high-fidelity visual production prompt.
+
+        Hook: {hook}
+        Strategy: {strategy}
+        {style_str}
+
+        Output a detailed creative brief including:
+        1. Cinematic Style (Lighting, Camera Angle, Composition)
+        2. Visual Metaphor (The central imagery that represents the hook)
+        3. Color Palette (Emotional resonance)
+        4. Midjourney/Flux Prompt (A single optimized prompt for image generation)
+        """
+        return self._generate(prompt, context=context)
+
 class MediaBuyer(BaseAgent):
     def __init__(self):
         super().__init__(
