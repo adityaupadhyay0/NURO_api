@@ -39,7 +39,7 @@ with st.sidebar:
 
 # Application Navigation
 st.title("🧠 Neuro-Agent Command Center")
-tab0, tab1, tab_batch, tab_hooks, tab_spy, tab2, tab3, tab4 = st.tabs(["🤖 Campaign Brain", "🚀 Predict & Optimize", "📊 Batch Ranking", "✍️ Hook Generator", "🕵️ Competitor Spy", "⚔️ Creative Battle Royale", "📊 Creative Strategy", "📉 Prediction vs. Reality"])
+tab0, tab1, tab_batch, tab_hooks, tab_spy, tab_lab, tab2, tab3, tab4 = st.tabs(["🤖 Campaign Brain", "🚀 Predict & Optimize", "📊 Batch Ranking", "✍️ Hook Generator", "🕵️ Competitor Spy", "🧪 Neuro-Lab", "⚔️ Creative Battle Royale", "📊 Creative Strategy", "📉 Prediction vs. Reality"])
 
 with tab0:
     st.header("🤖 Conversational Campaign Brain")
@@ -224,8 +224,36 @@ with tab_hooks:
                     "industry": industry
                 }).json()
                 st.markdown(f'<div class="ai-card">{h_res["hooks"]}</div>', unsafe_allow_html=True)
+                st.session_state.last_hooks = h_res["hooks"]
             except:
                 st.error("Hook generation failed.")
+
+with tab_lab:
+    st.header("🧪 Neuro-Lab: Creative Asset Generation")
+    st.markdown("Transform your winning hooks into high-fidelity visual production parameters.")
+
+    l_hook = st.text_area("Winning Hook", value=st.session_state.get("last_hooks", ""), help="Paste a winning hook here or generate one in the Hook Generator.")
+    l_strat = st.text_area("Marketing Strategy", "Highlight emotional relief and scientific authority.")
+
+    col_l1, col_l2 = st.columns(2)
+    with col_l1:
+        preset = st.selectbox("Cinematic Preset", ["Cinematic", "Minimalist", "Vibrant", "Gritty", "Cyberpunk"])
+    with col_l2:
+        lighting = st.selectbox("Lighting Style", ["Natural", "Studio", "Golden Hour", "Neon", "Dramatic Shadow"])
+
+    if st.button("🎨 Generate Production Brief", type="primary"):
+        with st.spinner("Creative Strategist is imagining assets..."):
+            try:
+                lab_res = requests.post(f"{API_URL}/generate_creative", params={
+                    "hook": l_hook,
+                    "strategy": l_strat,
+                    "style_preset": preset,
+                    "lighting": lighting
+                }).json()
+                st.subheader("📋 Creative Production Brief")
+                st.markdown(f'<div class="ai-card">{lab_res["creative_brief"]}</div>', unsafe_allow_html=True)
+            except:
+                st.error("Generation failed. Ensure the API is running.")
 
 with tab_batch:
     st.header("📊 Batch Creative Ranking")
