@@ -7,6 +7,12 @@
 4. **Media Buyer:** Suggests platform-specific funnel structures based on the strategy.
 5. **Orchestrator:** Summarizes agent outputs into a unified marketing plan for the user.
 
+## Neuro-Native Creative Generation Workflow
+1. **Analysis Selected:** Marketer selects a completed creative analysis.
+2. **Creative Strategist (Imagineering):** Translates neural bottlenecks into a visual production brief (Cinematics, Metaphor, Lighting).
+3. **Prompt Generation:** Generates model-specific prompts (Midjourney/Flux) to solve engagement gaps.
+4. **Production Output:** Provides the marketer with a full brief for high-fidelity asset creation.
+
 ## Synthetic Persona Weighting Workflow
 1. **Persona Entry:** User describes a specific niche persona (e.g., "Skeptical luxury watch enthusiast").
 2. **Audience Agent:** Analyzes the persona's psychographics and generates a set of ROI multipliers (Attention, Emotion, Reward, etc.).

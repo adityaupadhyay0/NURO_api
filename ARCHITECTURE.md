@@ -29,7 +29,7 @@ Our "Brain" is not a single LLM, but a collaborative ecosystem of specialized ag
     - **Viewer**: Read-only access (Results retrieval, campaign viewing).
 
 ### 🖥 Interface Layer (`/interface`)
-- **`dashboard.py`**: The "Cockpit." A unified Streamlit interface that provides 7+ modules for marketing execution, from Batch Ranking to "Competitor Spy" analysis.
+- **`dashboard.py`**: The "Cockpit." A unified Streamlit interface that provides 8+ modules for marketing execution, from Batch Ranking to "Neuro-Lab" asset generation.
 
 ---
 
@@ -66,5 +66,13 @@ We apply a proprietary **Deterministic Calibration** layer between the raw scien
 
 ---
 
-## 5. Feedback Loop: Machine Learning Calibration
+## 5. Neuro-Native Generation Pipeline
+The system integrates a "Creative Asset Generator" that bridges the gap between neural analysis and production:
+1. **Neuro-Analysis**: Identifies engagement bottlenecks.
+2. **Visual Imagineering**: `CreativeStrategist` translates bottlenecks into visual production briefs.
+3. **Generative AI Bridge**: Generates optimized prompts for Midjourney and Flux to create high-fidelity assets that solve identified neural gaps.
+
+---
+
+## 6. Feedback Loop: Machine Learning Calibration
 The system includes a manual feedback loop where marketers input real-world results (CTR, CPA). This data is stored alongside the predictions, allowing the `Neuro-Analyst` agent to calibrate future strategy based on actual "Prediction vs. Reality" variances.

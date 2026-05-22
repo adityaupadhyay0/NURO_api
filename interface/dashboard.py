@@ -39,7 +39,7 @@ with st.sidebar:
 
 # Application Navigation
 st.title("🧠 Neuro-Agent Command Center")
-tab0, tab1, tab_batch, tab_hooks, tab_spy, tab2, tab3, tab4 = st.tabs(["🤖 Campaign Brain", "🚀 Predict & Optimize", "📊 Batch Ranking", "✍️ Hook Generator", "🕵️ Competitor Spy", "⚔️ Creative Battle Royale", "📊 Creative Strategy", "📉 Prediction vs. Reality"])
+tab0, tab1, tab_batch, tab_hooks, tab_spy, tab_lab, tab2, tab3, tab4 = st.tabs(["🤖 Campaign Brain", "🚀 Predict & Optimize", "📊 Batch Ranking", "✍️ Hook Generator", "🕵️ Competitor Spy", "🧪 Neuro-Lab", "⚔️ Creative Battle Royale", "📊 Creative Strategy", "📉 Prediction vs. Reality"])
 
 with tab0:
     st.header("🤖 Conversational Campaign Brain")
@@ -207,6 +207,41 @@ with tab_spy:
                 st.info("Spying in progress...")
         except:
             pass
+
+with tab_lab:
+    st.header("🧪 Neuro-Lab: Creative Asset Generation")
+    st.markdown("Transform neuro-optimized hooks into high-fidelity visual production briefs and AI prompts.")
+
+    if "active_results" in st.session_state:
+        res_obj = st.session_state.active_results
+        t_id = res_obj["task_id"]
+
+        if st.button("🎨 Imagine High-Fidelity Asset", type="primary"):
+            with st.spinner("Creative Strategist is dreaming..."):
+                try:
+                    asset_resp = requests.post(f"{API_URL}/generate_creative", params={"task_id": t_id}).json()
+                    st.session_state.visual_brief = asset_resp
+                    st.success("Visual Brief Generated!")
+                except:
+                    st.error("Failed to generate asset brief.")
+
+        if "visual_brief" in st.session_state:
+            brief = st.session_state.visual_brief
+            st.divider()
+            c_v1, c_v2 = st.columns(2)
+            with c_v1:
+                st.subheader("🎬 Production Specs")
+                st.write(f"**Cinematic Style:** {brief.get('CinematicStyle')}")
+                st.write(f"**Lighting:** {brief.get('Lighting')}")
+                st.write(f"**Composition:** {brief.get('Composition')}")
+                st.info(f"**Visual Metaphor:** {brief.get('VisualMetaphor')}")
+
+            with c_v2:
+                st.subheader("✨ AI Generation Prompts")
+                st.text_area("Midjourney v6.1", brief.get("MidjourneyPrompt"), height=150)
+                st.text_area("Flux.1 Pro", brief.get("FluxPrompt"), height=150)
+    else:
+        st.info("Select a completed analysis in 'Predict & Optimize' to use the Neuro-Lab.")
 
 with tab_hooks:
     st.header("✍️ AI Scroll-Stop Hook Generator")
