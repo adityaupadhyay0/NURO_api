@@ -67,6 +67,45 @@ class CreativeStrategist(BaseAgent):
         prompt = f"Based on this neuro-analysis: {analysis}, develop a creative strategy for this audience: {json.dumps(audience_params)}"
         return self._generate(prompt, context=context)
 
+    def imagine_asset(self, analysis, hooks, context=None):
+        """Translates neuro-analysis and hooks into high-fidelity visual production briefs."""
+        prompt = f"""
+        Given this neuro-analysis: {analysis}
+        And these optimized hooks: {hooks}
+
+        Create a 'Neuro-Native' Visual Production Brief.
+        Respond with a JSON object containing:
+        - CinematicStyle: (e.g., Cyberpunk, Minimalism, High-Fashion)
+        - VisualMetaphor: A core metaphor that solves the attention bottleneck.
+        - Lighting: Specific lighting instructions (e.g., Rembrandt lighting, 4pm Golden Hour).
+        - Composition: Camera angle and framing (e.g., Extreme Close-up, Low Angle).
+        - MidjourneyPrompt: A detailed prompt for image generation.
+        - FluxPrompt: A prompt optimized for the Flux model.
+
+        Example Output:
+        {{
+            "CinematicStyle": "Organic Minimalism",
+            "VisualMetaphor": "A glass of water shattering in slow motion to represent clarity.",
+            "Lighting": "Natural soft light from a side window.",
+            "Composition": "Macro shot, shallow depth of field.",
+            "MidjourneyPrompt": "A hyper-realistic glass of water...",
+            "FluxPrompt": "Cinematic photo of..."
+        }}
+        """
+        response = self._generate(prompt, context=context)
+        try:
+            clean_res = re.search(r'\{.*\}', response, re.DOTALL).group()
+            return json.loads(clean_res)
+        except Exception:
+            return {
+                "CinematicStyle": "Modern Digital",
+                "VisualMetaphor": "Abstract energy flow",
+                "Lighting": "High contrast",
+                "Composition": "Centered, Eye-level",
+                "MidjourneyPrompt": f"Digital representation of {hooks[:50]}",
+                "FluxPrompt": f"Marketing visual for {hooks[:50]}"
+            }
+
 class MediaBuyer(BaseAgent):
     def __init__(self):
         super().__init__(

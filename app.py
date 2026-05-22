@@ -313,6 +313,21 @@ async def get_campaigns(current_user: User = Depends(require_viewer), db: Sessio
         })
     return res
 
+@app.post("/generate_creative")
+@limiter.limit("10/minute")
+def generate_creative(request: Request, task_id: str, current_user: User = Depends(require_marketer), db: Session = Depends(get_db)):
+    task = db.query(AnalysisTask).filter(AnalysisTask.id == task_id).first()
+    if not task or task.status != "completed":
+        raise HTTPException(status_code=400, detail="Analysis results not ready")
+
+    # AaaS orchestration: Use CreativeStrategist to 'imagine' the asset
+    report = json.loads(task.ai_advice) if task.ai_advice else {}
+    analysis = report.get("neuro_intelligence", "Standard neuro-analysis")
+    strategy = report.get("creative_strategy", "Standard creative strategy")
+
+    visual_brief = brain.strategist.imagine_asset(analysis, strategy)
+    return visual_brief
+
 @app.post("/chat/{task_id}")
 @limiter.limit("20/minute")
 async def chat_with_neuro(request: Request, task_id: str, query: str, current_user: User = Depends(require_marketer), db: Session = Depends(get_db)):
