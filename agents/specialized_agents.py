@@ -67,6 +67,41 @@ class CreativeStrategist(BaseAgent):
         prompt = f"Based on this neuro-analysis: {analysis}, develop a creative strategy for this audience: {json.dumps(audience_params)}"
         return self._generate(prompt, context=context)
 
+    def imagine_asset(self, hook, audience_params, context=None):
+        prompt = f"""
+        Translate this neuro-optimized hook into a high-fidelity visual production brief:
+        Hook: "{hook}"
+        Audience: {json.dumps(audience_params)}
+
+        Return a JSON object with the following fields:
+        - CinematicStyle: (e.g., Cyberpunk, Minimalist, High-Fashion)
+        - Lighting: (Specific lighting setup)
+        - Composition: (Camera angles and framing)
+        - VisualMetaphor: (The core visual symbol)
+        - AIPrompt: (A detailed prompt for Midjourney/Flux)
+
+        Example:
+        {{
+            "CinematicStyle": "Premium Tech",
+            "Lighting": "Soft volumetric blue rim light",
+            "Composition": "Macro close-up, shallow depth of field",
+            "VisualMetaphor": "A glowing neural network merging with a circuit board",
+            "AIPrompt": "Macro shot of a human eye reflecting a complex neural network..."
+        }}
+        """
+        response = self._generate(prompt, context=context)
+        try:
+            clean_res = re.search(r'\{.*\}', response, re.DOTALL).group()
+            return json.loads(clean_res)
+        except Exception:
+            return {
+                "CinematicStyle": "Professional",
+                "Lighting": "Natural",
+                "Composition": "Centered",
+                "VisualMetaphor": "General Success",
+                "AIPrompt": f"A professional marketing asset for: {hook}"
+            }
+
 class MediaBuyer(BaseAgent):
     def __init__(self):
         super().__init__(
