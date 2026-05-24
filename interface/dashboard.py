@@ -71,7 +71,7 @@ with st.sidebar:
 
 # Application Navigation
 st.title("🧠 Neuro-Agent Command Center")
-tab0, tab1, tab_batch, tab_hooks, tab_lab, tab_spy, tab2, tab3, tab4 = st.tabs(["🤖 Campaign Brain", "🚀 Predict & Optimize", "📊 Batch Ranking", "✍️ Hook Generator", "🧪 Neuro-Lab", "🕵️ Competitor Spy", "⚔️ Creative Battle Royale", "📊 Creative Strategy", "📉 Prediction vs. Reality"])
+tab0, tab1, tab_batch, tab_hooks, tab_lab, tab_spy, tab_bench, tab2, tab3, tab4 = st.tabs(["🤖 Campaign Brain", "🚀 Predict & Optimize", "📊 Batch Ranking", "✍️ Hook Generator", "🧪 Neuro-Lab", "🕵️ Competitor Spy", "🌎 Global Benchmarks", "⚔️ Creative Battle Royale", "📊 Creative Strategy", "📉 Prediction vs. Reality"])
 
 with tab0:
     st.header("🤖 Conversational Campaign Brain")
@@ -157,21 +157,35 @@ with tab1:
                     st.rerun()
                 elif res["status"] == "completed":
                     data = res["data"]
+                    bench = res.get("benchmarking")
                     df = pd.DataFrame(data["marketing_kpis"])
                     df["timestamp"] = data["timestamps"]
 
                     st.subheader("🎯 Predictive Performance Summary")
+
+                    if bench:
+                        st.markdown(f"**Performance Rating:** `{bench['performance_rating']}` (vs. {bench['benchmark_info']['industry']} standard)")
+
                     k1, k2, k3, k4 = st.columns(4)
 
                     # Winning Probability Large Gauge
                     win_prob = data.get("winning_probability", 0)
-                    st.metric("Winning Probability", f"{win_prob:.1f}%", help="Likelihood of this ad outperforming the platform average.")
+                    win_delta = bench['deltas']['WinningProbability'] if bench else None
+                    st.metric("Winning Probability", f"{win_prob:.1f}%", delta=f"{win_delta:+.1f}%" if win_delta else None, help="Likelihood of this ad outperforming the platform average.")
 
                     c1, c2, c3, c4 = st.columns(4)
-                    c1.metric("Scroll-Stop Rate", f"{df['ScrollStopRate'].mean():.1f}%")
-                    c2.metric("Purchase Intent", f"{df['PurchaseIntent'].mean():.1f}%")
-                    c3.metric("Clarity Score", f"{df['Clarity'].mean():.1f}%")
-                    c4.metric("Viral Potential", f"{df['ViralPotential'].mean():.1f}%")
+
+                    ssr_delta = bench['deltas']['ScrollStopRate'] if bench else None
+                    c1.metric("Scroll-Stop Rate", f"{df['ScrollStopRate'].mean():.1f}%", delta=f"{ssr_delta:+.1f}%" if ssr_delta else None)
+
+                    pi_delta = bench['deltas']['PurchaseIntent'] if bench else None
+                    c2.metric("Purchase Intent", f"{df['PurchaseIntent'].mean():.1f}%", delta=f"{pi_delta:+.1f}%" if pi_delta else None)
+
+                    cla_delta = bench['deltas']['Clarity'] if bench else None
+                    c3.metric("Clarity Score", f"{df['Clarity'].mean():.1f}%", delta=f"{cla_delta:+.1f}%" if cla_delta else None)
+
+                    vir_delta = bench['deltas']['ViralPotential'] if bench else None
+                    c4.metric("Viral Potential", f"{df['ViralPotential'].mean():.1f}%", delta=f"{vir_delta:+.1f}%" if vir_delta else None)
 
                     st.metric("Predicted Auction CPM", data.get("predicted_cpm", "$0.00"), help="Estimated cost per 1000 impressions based on segment competition.")
 
@@ -288,6 +302,24 @@ with tab_lab:
                     st.code(lab_res.get('AIPrompt'), language="text")
             except:
                 st.error("Creative generation failed.")
+
+with tab_bench:
+    st.header("🌎 Global Performance Benchmarks")
+    st.markdown("Compare your ads against a 'Best in World' database of top-performing creatives.")
+
+    try:
+        all_benchmarks = requests.get(f"{API_URL}/benchmarks", headers=get_auth_headers()).json()
+        if all_benchmarks:
+            b_df = pd.DataFrame(all_benchmarks)
+            # Reorder for readability
+            cols = ["industry", "platform", "media_type", "avg_winning_probability", "avg_scroll_stop_rate", "avg_purchase_intent", "avg_clarity_score", "avg_viral_potential"]
+            st.dataframe(b_df[cols], use_container_width=True)
+
+            st.info("💡 Benchmarks are derived from aggregate neurological responses to multi-million dollar performance campaigns.")
+        else:
+            st.info("No benchmarks available.")
+    except:
+        st.error("Failed to load benchmarks.")
 
 with tab_batch:
     st.header("📊 Batch Creative Ranking")
