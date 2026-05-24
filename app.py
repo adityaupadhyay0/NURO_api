@@ -12,7 +12,8 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from core.neuro_engine import NeuroEngine
 from services.brain_orchestrator import CampaignBrain
-from core.database import SessionLocal, AnalysisTask, Campaign, MarketingResult, User
+from services.benchmark_service import BenchmarkService
+from core.database import SessionLocal, AnalysisTask, Campaign, MarketingResult, User, GlobalBenchmark
 from core.auth import (
     get_password_hash,
     verify_password,
@@ -274,6 +275,12 @@ async def get_results(task_id: str, current_user: User = Depends(require_viewer)
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
 
+    benchmarking_data = None
+    if task.status == "completed" and task.results:
+        benchmark = BenchmarkService.get_benchmark_for_task(db, task)
+        if benchmark:
+            benchmarking_data = BenchmarkService.compare_to_benchmark(task.results, benchmark)
+
     return {
         "task_id": task.id,
         "status": task.status,
@@ -286,6 +293,7 @@ async def get_results(task_id: str, current_user: User = Depends(require_viewer)
             "persona": task.persona_description
         },
         "data": task.results,
+        "benchmarking": benchmarking_data,
         "ai_advice": task.ai_advice,
         "marketing_actuals": {
             "ctr": marketing_result.ctr if marketing_result else None,
@@ -306,6 +314,11 @@ async def submit_marketing_results(res: MarketingResultIn, current_user: User = 
     db.add(new_res)
     db.commit()
     return {"status": "success"}
+
+@app.get("/benchmarks")
+async def get_benchmarks(current_user: User = Depends(require_viewer), db: Session = Depends(get_db)):
+    benchmarks = db.query(GlobalBenchmark).all()
+    return benchmarks
 
 @app.get("/campaigns")
 async def get_campaigns(current_user: User = Depends(require_viewer), db: Session = Depends(get_db)):

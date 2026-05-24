@@ -40,6 +40,22 @@ class AnalysisTask(Base):
     ai_advice = Column(String, nullable=True)
     created_at = Column(DateTime, default=get_utc_now)
 
+class GlobalBenchmark(Base):
+    __tablename__ = 'global_benchmarks'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    industry = Column(String)
+    platform = Column(String)
+    media_type = Column(String)
+
+    # Standard KPIs (Percentile 50/Average)
+    avg_scroll_stop_rate = Column(Float)
+    avg_purchase_intent = Column(Float)
+    avg_clarity_score = Column(Float)
+    avg_viral_potential = Column(Float)
+    avg_winning_probability = Column(Float)
+
+    created_at = Column(DateTime, default=get_utc_now)
+
 class MarketingResult(Base):
     __tablename__ = 'marketing_results'
     id = Column(Integer, primary_key=True, autoincrement=True)
@@ -68,6 +84,38 @@ def init_db():
     if not db.query(Campaign).filter_by(name="Default Campaign").first():
         db.add(Campaign(name="Default Campaign"))
         db.commit()
+
+    # Seed Global Benchmarks
+    if not db.query(GlobalBenchmark).first():
+        benchmarks = [
+            GlobalBenchmark(
+                industry="D2C", platform="Meta", media_type="video",
+                avg_scroll_stop_rate=65.0, avg_purchase_intent=45.0,
+                avg_clarity_score=85.0, avg_viral_potential=55.0,
+                avg_winning_probability=60.0
+            ),
+            GlobalBenchmark(
+                industry="SaaS", platform="LinkedIn", media_type="text",
+                avg_scroll_stop_rate=40.0, avg_purchase_intent=30.0,
+                avg_clarity_score=95.0, avg_viral_potential=20.0,
+                avg_winning_probability=45.0
+            ),
+            GlobalBenchmark(
+                industry="Info Products", platform="TikTok", media_type="video",
+                avg_scroll_stop_rate=75.0, avg_purchase_intent=50.0,
+                avg_clarity_score=70.0, avg_viral_potential=85.0,
+                avg_winning_probability=70.0
+            ),
+            GlobalBenchmark(
+                industry="D2C", platform="TikTok", media_type="video",
+                avg_scroll_stop_rate=72.0, avg_purchase_intent=48.0,
+                avg_clarity_score=80.0, avg_viral_potential=70.0,
+                avg_winning_probability=65.0
+            )
+        ]
+        db.add_all(benchmarks)
+        db.commit()
+
     db.close()
 
 if __name__ == "__main__":

@@ -58,7 +58,7 @@ NeuroMark Pro 10x aims to be the world’s most advanced AI-powered marketing in
 - Need for rate limiting.
 
 # Active Task
-- Global performance benchmarks implementation.
+- Platform integrations (Meta/TikTok).
 
 # Queued Tasks
 6. Platform integrations (Meta/TikTok).
@@ -70,6 +70,7 @@ NeuroMark Pro 10x aims to be the world’s most advanced AI-powered marketing in
 - Destrieux Surface Atlas for ROI mapping.
 
 # Recently Completed Tasks
+- Global performance benchmarks: Implemented a comparison engine that matches creatives against industry-specific "Gold Standards" for KPIs like Scroll-Stop Rate and Purchase Intent, providing marketers with competitive context.
 - Neuro-native generation integration: Implemented `imagine_asset` workflow in `CreativeStrategist` and added the "Neuro-Lab" dashboard module for auto-generating visual production parameters from neuro-optimized hooks.
 - Synthetic Persona Weighting Engine: Implemented dynamic ROI multipliers derived from specialized `AudienceAgent` (Gemini), enabling precise simulation of niche consumer personas.
 - Persistent Neural Caching: Implemented disk-based SHA-256 caching for neural predictions, achieving >100x speedup on repeat media.
@@ -97,6 +98,11 @@ NeuroMark Pro 10x aims to be the world’s most advanced AI-powered marketing in
 # Execution Log
 ## [2026-05-24]
 ### Completed
+- Implemented `GlobalBenchmark` system including database models and seeding logic.
+- Created `BenchmarkService` with hierarchical fallback matching (Industry+Platform+Media -> Platform+Media -> Industry+Media -> Media).
+- Integrated benchmarking into `/results/{task_id}` and added `/benchmarks` endpoint.
+- Updated Streamlit dashboard with "Global Benchmarks" tab and delta-based KPI visualization.
+- Verified system with `tests/test_benchmarks.py` and frontend screenshots.
 - Implemented `CreativeStrategist.imagine_asset` for visual production brief generation.
 - Added `/generate_creative` API endpoint to the FastAPI backend.
 - Integrated the "Neuro-Lab" tab in the Streamlit dashboard.
