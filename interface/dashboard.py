@@ -21,16 +21,48 @@ st.markdown("""
     </style>
     """, unsafe_allow_html=True)
 
+# Authentication Helper
+def get_auth_headers():
+    if "token" in st.session_state:
+        return {"Authorization": f"Bearer {st.session_state.token}"}
+    return {}
+
 # Application Sidebar (Workspace & Context)
 with st.sidebar:
     st.image("https://img.icons8.com/clouds/100/000000/brain.png")
     st.title("NeuroMark Pro")
+
+    st.subheader("🔐 Authentication")
+    if "token" not in st.session_state:
+        with st.form("login_form"):
+            user = st.text_input("Username")
+            pwd = st.text_input("Password", type="password")
+            if st.form_submit_button("Login"):
+                try:
+                    res = requests.post(f"{API_URL}/auth/token", data={"username": user, "password": pwd})
+                    if res.status_code == 200:
+                        st.session_state.token = res.json()["access_token"]
+                        st.rerun()
+                    else:
+                        st.error("Invalid credentials")
+                except:
+                    st.error("Backend unreachable")
+        if st.button("Register Default Marketer"):
+             requests.post(f"{API_URL}/auth/register", json={"username": "marketer", "password": "marketer123"})
+             st.info("Registered 'marketer' / 'marketer123'")
+    else:
+        st.success("Authenticated")
+        if st.button("Logout"):
+            del st.session_state.token
+            st.rerun()
+
+    st.divider()
     campaign_name = st.text_input("Active Project", "Default Campaign")
     st.divider()
 
     st.subheader("📚 Project History")
     try:
-        campaigns = requests.get(f"{API_URL}/campaigns").json()
+        campaigns = requests.get(f"{API_URL}/campaigns", headers=get_auth_headers()).json()
         for c in campaigns:
             if st.button(f"📁 {c['name']} ({c['task_count']})"):
                 st.session_state.active_campaign = c['name']
@@ -39,7 +71,7 @@ with st.sidebar:
 
 # Application Navigation
 st.title("🧠 Neuro-Agent Command Center")
-tab0, tab1, tab_batch, tab_hooks, tab_spy, tab2, tab3, tab4 = st.tabs(["🤖 Campaign Brain", "🚀 Predict & Optimize", "📊 Batch Ranking", "✍️ Hook Generator", "🕵️ Competitor Spy", "⚔️ Creative Battle Royale", "📊 Creative Strategy", "📉 Prediction vs. Reality"])
+tab0, tab1, tab_batch, tab_hooks, tab_lab, tab_spy, tab2, tab3, tab4 = st.tabs(["🤖 Campaign Brain", "🚀 Predict & Optimize", "📊 Batch Ranking", "✍️ Hook Generator", "🧪 Neuro-Lab", "🕵️ Competitor Spy", "⚔️ Creative Battle Royale", "📊 Creative Strategy", "📉 Prediction vs. Reality"])
 
 with tab0:
     st.header("🤖 Conversational Campaign Brain")
@@ -104,7 +136,7 @@ with tab1:
 
             with st.spinner("Simulating Audience Response..."):
                 try:
-                    response = requests.post(f"{API_URL}/analyze", params=params, files=files)
+                    response = requests.post(f"{API_URL}/analyze", params=params, files=files, headers=get_auth_headers())
                     if response.status_code == 200:
                         st.session_state.task_id = response.json()["task_id"]
                         st.success(f"Task ID: {st.session_state.task_id}")
@@ -117,7 +149,7 @@ with tab1:
         if "task_id" in st.session_state:
             task_id = st.session_state.task_id
             try:
-                res = requests.get(f"{API_URL}/results/{task_id}").json()
+                res = requests.get(f"{API_URL}/results/{task_id}", headers=get_auth_headers()).json()
                 if res["status"] == "processing":
                     st.info("🧠 Brain is thinking... (fsaverage5 simulation)")
                     st.progress(0.7)
@@ -183,7 +215,7 @@ with tab_spy:
             try:
                 # Use standard analyze endpoint but for URL
                 params = {"media_type": "url", "text_content": comp_url, "campaign_name": "Spy Ops", "age": age, "platform": platform}
-                resp = requests.post(f"{API_URL}/analyze", params=params).json()
+                resp = requests.post(f"{API_URL}/analyze", params=params, headers=get_auth_headers()).json()
                 st.session_state.spy_task_id = resp["task_id"]
                 st.success(f"Spy Task Initialized: {resp['task_id']}")
             except:
@@ -191,7 +223,7 @@ with tab_spy:
 
     if "spy_task_id" in st.session_state:
         try:
-            spy_res = requests.get(f"{API_URL}/results/{st.session_state.spy_task_id}").json()
+            spy_res = requests.get(f"{API_URL}/results/{st.session_state.spy_task_id}", headers=get_auth_headers()).json()
             if spy_res["status"] == "completed":
                 st.subheader("🕵️ Spy Intelligence Report")
                 col_s1, col_s2 = st.columns(2)
@@ -222,10 +254,40 @@ with tab_hooks:
                     "age": age,
                     "platform": platform,
                     "industry": industry
-                }).json()
+                }, headers=get_auth_headers()).json()
                 st.markdown(f'<div class="ai-card">{h_res["hooks"]}</div>', unsafe_allow_html=True)
             except:
                 st.error("Hook generation failed.")
+
+with tab_lab:
+    st.header("🧪 Neuro-Lab: Creative Asset Generation")
+    st.markdown("Translate your neuro-optimized hooks into high-fidelity visual production briefs.")
+
+    lab_hook = st.text_area("Input Hook (or copy from Generator)", "In just 7 days, watch your wrinkles vanish...")
+
+    if st.button("🎨 Imagine Asset", type="primary"):
+        with st.spinner("Generating visual parameters..."):
+            try:
+                lab_res = requests.post(f"{API_URL}/generate_creative", params={
+                    "hook": lab_hook,
+                    "age": age,
+                    "platform": platform,
+                    "industry": industry
+                }, headers=get_auth_headers()).json()
+
+                col_l1, col_l2 = st.columns(2)
+                with col_l1:
+                    st.subheader("🎬 Production Parameters")
+                    st.write(f"**Cinematic Style:** {lab_res.get('CinematicStyle')}")
+                    st.write(f"**Lighting:** {lab_res.get('Lighting')}")
+                    st.write(f"**Composition:** {lab_res.get('Composition')}")
+                    st.write(f"**Visual Metaphor:** {lab_res.get('VisualMetaphor')}")
+
+                with col_l2:
+                    st.subheader("🤖 AI Prompt (Midjourney/Flux)")
+                    st.code(lab_res.get('AIPrompt'), language="text")
+            except:
+                st.error("Creative generation failed.")
 
 with tab_batch:
     st.header("📊 Batch Creative Ranking")
@@ -252,7 +314,7 @@ with tab_batch:
             }
             with st.spinner("Processing Batch Analysis (High-Throughput Mode)..."):
                 try:
-                    res = requests.post(f"{API_URL}/analyze_batch", params=params, files=files_payload)
+                    res = requests.post(f"{API_URL}/analyze_batch", params=params, files=files_payload, headers=get_auth_headers())
                     if res.status_code == 200:
                         st.success(f"Batch started with {len(batch_files)} tasks.")
                         st.session_state.batch_task_ids = res.json()["task_ids"]
@@ -268,7 +330,7 @@ with tab_batch:
         leaderboard_data = []
         for t_id in st.session_state.batch_task_ids:
             try:
-                r = requests.get(f"{API_URL}/results/{t_id}").json()
+                r = requests.get(f"{API_URL}/results/{t_id}", headers=get_auth_headers()).json()
                 if r["status"] == "completed":
                     leaderboard_data.append({
                         "Creative ID": t_id[:8],
@@ -312,8 +374,8 @@ with tab2:
             with st.spinner("Simulating Multi-Variate Response..."):
                 try:
                     params = {"media_type": "video", "age": age, "platform": platform}
-                    res_a = requests.post(f"{API_URL}/analyze", params=params, files={"file": file_a.getvalue()}).json()
-                    res_b = requests.post(f"{API_URL}/analyze", params=params, files={"file": file_b.getvalue()}).json()
+                    res_a = requests.post(f"{API_URL}/analyze", params=params, files={"file": file_a.getvalue()}, headers=get_auth_headers()).json()
+                    res_b = requests.post(f"{API_URL}/analyze", params=params, files={"file": file_b.getvalue()}, headers=get_auth_headers()).json()
 
                     st.success(f"Battle Initialized: {res_a['task_id']} vs {res_b['task_id']}")
                     st.info("Check back in 30 seconds for the winner's report.")
@@ -364,7 +426,7 @@ with tab3:
             st.session_state.chat.append({"role": "user", "content": prompt})
             with st.chat_message("user"): st.markdown(prompt)
             with st.spinner("Gemini is interpreting..."):
-                chat_res = requests.post(f"{API_URL}/chat/{results_obj['task_id']}", params={"query": prompt}).json()
+                chat_res = requests.post(f"{API_URL}/chat/{results_obj['task_id']}", params={"query": prompt}, headers=get_auth_headers()).json()
                 st.session_state.chat.append({"role": "assistant", "content": chat_res["response"]})
                 with st.chat_message("assistant"): st.markdown(chat_res["response"])
     else:
@@ -387,7 +449,7 @@ with tab4:
 
                 if submit:
                     payload = {"task_id": res_obj["task_id"], "ctr": ctr, "cpa": cpa, "notes": notes}
-                    resp = requests.post(f"{API_URL}/submit_results", json=payload)
+                    resp = requests.post(f"{API_URL}/submit_results", json=payload, headers=get_auth_headers())
                     if resp.status_code == 200:
                         st.success("Results saved! The system is learning.")
                     else:
