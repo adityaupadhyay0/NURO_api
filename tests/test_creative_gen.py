@@ -6,6 +6,7 @@ import json
 from core.database import init_db, SessionLocal, User
 from core.auth import get_password_hash
 
+app.state.limiter.enabled = False
 client = TestClient(app)
 
 @pytest.fixture(scope="module", autouse=True)

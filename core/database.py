@@ -51,6 +51,16 @@ class MarketingResult(Base):
     notes = Column(String, nullable=True)
     created_at = Column(DateTime, default=get_utc_now)
 
+class GlobalBenchmark(Base):
+    __tablename__ = 'global_benchmarks'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    industry = Column(String, index=True) # e.g., D2C, SaaS, Info Products
+    platform = Column(String, index=True) # e.g., Meta, TikTok, LinkedIn
+    media_type = Column(String, index=True) # e.g., video, audio, text, url
+    kpi_name = Column(String) # ScrollStopRate, PurchaseIntent, Clarity, etc.
+    benchmark_value = Column(Float)
+    created_at = Column(DateTime, default=get_utc_now)
+
 # Database Setup
 import logging
 from core.config import DB_PATH
@@ -68,6 +78,35 @@ def init_db():
     if not db.query(Campaign).filter_by(name="Default Campaign").first():
         db.add(Campaign(name="Default Campaign"))
         db.commit()
+
+    # Seed Initial "Gold Standard" Benchmarks
+    if not db.query(GlobalBenchmark).first():
+        benchmarks = [
+            # Meta - D2C - Video
+            GlobalBenchmark(industry="D2C", platform="Meta", media_type="video", kpi_name="ScrollStopRate", benchmark_value=25.0),
+            GlobalBenchmark(industry="D2C", platform="Meta", media_type="video", kpi_name="PurchaseIntent", benchmark_value=15.0),
+            GlobalBenchmark(industry="D2C", platform="Meta", media_type="video", kpi_name="Clarity", benchmark_value=85.0),
+            GlobalBenchmark(industry="D2C", platform="Meta", media_type="video", kpi_name="ViralPotential", benchmark_value=10.0),
+
+            # TikTok - Info Products - Video
+            GlobalBenchmark(industry="Info Products", platform="TikTok", media_type="video", kpi_name="ScrollStopRate", benchmark_value=40.0),
+            GlobalBenchmark(industry="Info Products", platform="TikTok", media_type="video", kpi_name="PurchaseIntent", benchmark_value=12.0),
+            GlobalBenchmark(industry="Info Products", platform="TikTok", media_type="video", kpi_name="Clarity", benchmark_value=75.0),
+            GlobalBenchmark(industry="Info Products", platform="TikTok", media_type="video", kpi_name="ViralPotential", benchmark_value=35.0),
+
+            # LinkedIn - SaaS - Text/URL
+            GlobalBenchmark(industry="SaaS", platform="LinkedIn", media_type="url", kpi_name="ScrollStopRate", benchmark_value=15.0),
+            GlobalBenchmark(industry="SaaS", platform="LinkedIn", media_type="url", kpi_name="PurchaseIntent", benchmark_value=8.0),
+            GlobalBenchmark(industry="SaaS", platform="LinkedIn", media_type="url", kpi_name="Clarity", benchmark_value=90.0),
+            GlobalBenchmark(industry="SaaS", platform="LinkedIn", media_type="url", kpi_name="WinningProbability", benchmark_value=12.0),
+
+            # Global Averages (Fallbacks)
+            GlobalBenchmark(industry="Global", platform="Global", media_type="video", kpi_name="ScrollStopRate", benchmark_value=20.0),
+            GlobalBenchmark(industry="Global", platform="Global", media_type="video", kpi_name="PurchaseIntent", benchmark_value=10.0),
+        ]
+        db.add_all(benchmarks)
+        db.commit()
+
     db.close()
 
 if __name__ == "__main__":
