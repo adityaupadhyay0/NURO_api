@@ -22,6 +22,8 @@ def setup_db():
 
 @pytest.fixture
 def auth_header():
+    # Disable rate limiting for login
+    app.state.limiter.enabled = False
     # Login
     response = client.post("/auth/token", data={"username": "test_marketer", "password": "password123"})
     token = response.json()["access_token"]

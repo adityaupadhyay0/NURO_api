@@ -20,6 +20,7 @@ Our "Brain" is not a single LLM, but a collaborative ecosystem of specialized ag
 
 ### ⚙️ Orchestration Layer (`/services`)
 - **`brain_orchestrator.py`**: The "Conductor." Coordinates communication between agents and ensures that raw neuro-data is translated into actionable marketing strategy.
+- **`benchmark_service.py`**: The "Evaluator." Provides a Global Performance Benchmarking system that calculates performance ratings ('Elite', 'Above Average', etc.) using a hierarchical fallback matching system.
 
 ### 🔒 Security & Auth Layer (`/core/auth.py`)
 - **JWT-Based Authentication**: OAuth2 with Password Flow.
@@ -57,6 +58,12 @@ We apply a proprietary **Deterministic Calibration** layer between the raw scien
    - **Platform Context**: (e.g., TikTok requires higher hooks but offers higher virality).
    - **Audience Age**: (e.g., Gen Z has higher cognitive friction for traditional "salesy" ads).
    - **Industry Benchmarks**: Psychographic multipliers for SaaS, D2C, and Info-Products.
+5. **Global Benchmarking**: Results are compared against industry/platform 'Gold Standards' to provide qualitative ratings:
+   - **Elite**: > +20% vs Benchmark.
+   - **Above Average**: > +5% vs Benchmark.
+   - **Average**: +/- 5% vs Benchmark.
+   - **Below Average**: < -5% vs Benchmark.
+   - **At Risk**: < -20% vs Benchmark.
 
 ---
 
