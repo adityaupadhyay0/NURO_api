@@ -51,6 +51,23 @@ class MarketingResult(Base):
     notes = Column(String, nullable=True)
     created_at = Column(DateTime, default=get_utc_now)
 
+class GlobalBenchmark(Base):
+    __tablename__ = 'global_benchmarks'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    industry = Column(String, index=True)
+    platform = Column(String, index=True)
+    media_type = Column(String, index=True)
+
+    # Standard KPIs
+    scroll_stop_rate = Column(Float)
+    purchase_intent = Column(Float)
+    clarity_score = Column(Float)
+    brand_recall = Column(Float)
+    viral_potential = Column(Float)
+    winning_probability = Column(Float)
+
+    updated_at = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
+
 # Database Setup
 import logging
 from core.config import DB_PATH
@@ -68,6 +85,45 @@ def init_db():
     if not db.query(Campaign).filter_by(name="Default Campaign").first():
         db.add(Campaign(name="Default Campaign"))
         db.commit()
+
+    # Seed Global Benchmarks if empty
+    if not db.query(GlobalBenchmark).first():
+        benchmarks = [
+            # Meta (D2C) - Gold Standard
+            GlobalBenchmark(
+                industry="D2C", platform="Meta", media_type="video",
+                scroll_stop_rate=72.0, purchase_intent=65.0, clarity_score=88.0,
+                brand_recall=70.0, viral_potential=60.0, winning_probability=68.0
+            ),
+            # LinkedIn (SaaS) - Gold Standard
+            GlobalBenchmark(
+                industry="SaaS", platform="LinkedIn", media_type="video",
+                scroll_stop_rate=60.0, purchase_intent=55.0, clarity_score=92.0,
+                brand_recall=80.0, viral_potential=40.0, winning_probability=62.0
+            ),
+            # TikTok (Info Products) - Gold Standard
+            GlobalBenchmark(
+                industry="Info Products", platform="TikTok", media_type="video",
+                scroll_stop_rate=85.0, purchase_intent=70.0, clarity_score=80.0,
+                brand_recall=60.0, viral_potential=90.0, winning_probability=75.0
+            ),
+            # Global Average (Video)
+            GlobalBenchmark(
+                industry="Global", platform="Global", media_type="video",
+                scroll_stop_rate=65.0, purchase_intent=58.0, clarity_score=85.0,
+                brand_recall=68.0, viral_potential=55.0, winning_probability=60.0
+            ),
+             # Global Average (Text/URL)
+            GlobalBenchmark(
+                industry="Global", platform="Global", media_type="url",
+                scroll_stop_rate=50.0, purchase_intent=45.0, clarity_score=90.0,
+                brand_recall=60.0, viral_potential=30.0, winning_probability=48.0
+            )
+        ]
+        db.add_all(benchmarks)
+        db.commit()
+        logger.info("Seeded initial global benchmarks.")
+
     db.close()
 
 if __name__ == "__main__":
