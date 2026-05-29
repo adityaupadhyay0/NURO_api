@@ -161,17 +161,33 @@ with tab1:
                     df["timestamp"] = data["timestamps"]
 
                     st.subheader("🎯 Predictive Performance Summary")
-                    k1, k2, k3, k4 = st.columns(4)
+
+                    # Benchmark Report Extraction
+                    bench_report = data.get("benchmark_report", {})
+                    ratings = bench_report.get("ratings", {})
+
+                    def get_rating_color(rating):
+                        colors = {"Elite": "green", "Above Average": "blue", "Average": "gray", "Below Average": "orange", "At Risk": "red"}
+                        return colors.get(rating, "black")
 
                     # Winning Probability Large Gauge
                     win_prob = data.get("winning_probability", 0)
-                    st.metric("Winning Probability", f"{win_prob:.1f}%", help="Likelihood of this ad outperforming the platform average.")
+                    wp_rating = ratings.get("Winning Probability", "N/A")
+                    st.metric("Winning Probability", f"{win_prob:.1f}%", help=f"Rating: {wp_rating}. Likelihood of this ad outperforming the platform average.")
+                    if wp_rating != "N/A":
+                        st.markdown(f"**Rating:** :{get_rating_color(wp_rating)}[{wp_rating}] (vs {bench_report.get('match_type')})")
 
+                    st.divider()
                     c1, c2, c3, c4 = st.columns(4)
-                    c1.metric("Scroll-Stop Rate", f"{df['ScrollStopRate'].mean():.1f}%")
-                    c2.metric("Purchase Intent", f"{df['PurchaseIntent'].mean():.1f}%")
-                    c3.metric("Clarity Score", f"{df['Clarity'].mean():.1f}%")
-                    c4.metric("Viral Potential", f"{df['ViralPotential'].mean():.1f}%")
+
+                    for col, label, key in zip([c1, c2, c3, c4],
+                                             ["Scroll-Stop Rate", "Purchase Intent", "Clarity Score", "Viral Potential"],
+                                             ["ScrollStopRate", "PurchaseIntent", "Clarity", "ViralPotential"]):
+                        val = df[key].mean() if key in df else 0
+                        rating = ratings.get(label, "N/A")
+                        col.metric(label, f"{val:.1f}%")
+                        if rating != "N/A":
+                            col.markdown(f":{get_rating_color(rating)}[{rating}]")
 
                     st.metric("Predicted Auction CPM", data.get("predicted_cpm", "$0.00"), help="Estimated cost per 1000 impressions based on segment competition.")
 
