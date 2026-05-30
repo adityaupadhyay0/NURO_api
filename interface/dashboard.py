@@ -7,7 +7,7 @@ import seaborn as sns
 import numpy as np
 
 # Pro SaaS Configuration
-API_URL = "http://localhost:8000"
+API_URL = 'http://127.0.0.1:8000'
 st.set_page_config(page_title="NeuroMark Pro SaaS", layout="wide", initial_sidebar_state="expanded")
 
 # UI Styling
@@ -172,6 +172,25 @@ with tab1:
                     c2.metric("Purchase Intent", f"{df['PurchaseIntent'].mean():.1f}%")
                     c3.metric("Clarity Score", f"{df['Clarity'].mean():.1f}%")
                     c4.metric("Viral Potential", f"{df['ViralPotential'].mean():.1f}%")
+
+                    if "benchmark_report" in data:
+                        st.divider()
+                        st.subheader("🌐 Global Performance Benchmarks")
+                        bench = data["benchmark_report"]
+                        st.markdown(f"**Target Segment:** {bench['segments']['industry']} | {bench['segments']['platform']} | {bench['segments']['media_type']}")
+
+                        bc1, bc2, bc3, bc4 = st.columns(4)
+                        for i, (kpi, stats) in enumerate(bench["comparisons"].items()):
+                            cols = [bc1, bc2, bc3, bc4]
+                            with cols[i]:
+                                color = "normal"
+                                if stats['rating'] in ["Elite", "Above Average"]: color = "normal" # Streamlit doesn't have many colors for metric
+                                st.metric(
+                                    kpi,
+                                    stats['rating'],
+                                    f"{stats['variance_pct']:+.1f}% vs Benchmark",
+                                    help=f"Actual: {stats['actual']:.1f} | Benchmark: {stats['benchmark']:.1f}"
+                                )
 
                     st.metric("Predicted Auction CPM", data.get("predicted_cpm", "$0.00"), help="Estimated cost per 1000 impressions based on segment competition.")
 

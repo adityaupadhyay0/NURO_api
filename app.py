@@ -12,6 +12,7 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from core.neuro_engine import NeuroEngine
 from services.brain_orchestrator import CampaignBrain
+from services.benchmark_service import BenchmarkService
 from core.database import SessionLocal, AnalysisTask, Campaign, MarketingResult, User
 from core.auth import (
     get_password_hash,
@@ -89,7 +90,15 @@ def run_inference_task(task_id: str, file_path: str, media_type: str, audience_p
         logger.info(f"Running Multi-Agent orchestration for task: {task_id}")
         brain_report = brain.run_campaign_optimization(results, audience_params, media_type, file_path)
 
-        # 3. Persistence
+        # 3. Global Benchmarking
+        logger.info(f"Calculating global performance benchmarks for task: {task_id}")
+        with BenchmarkService(db=db) as bench_service:
+            bench_report = bench_service.get_performance_report(results, audience_params, media_type)
+
+        # Enrich results with benchmark context
+        results["benchmark_report"] = bench_report
+
+        # 4. Persistence
         task.results = results
         task.ai_advice = json.dumps(brain_report)
         task.status = "completed"
