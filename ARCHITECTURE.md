@@ -20,6 +20,7 @@ Our "Brain" is not a single LLM, but a collaborative ecosystem of specialized ag
 
 ### ⚙️ Orchestration Layer (`/services`)
 - **`brain_orchestrator.py`**: The "Conductor." Coordinates communication between agents and ensures that raw neuro-data is translated into actionable marketing strategy.
+- **`benchmark_service.py`**: The "Baseline." Hierarchical benchmarking system that compares predicted KPIs against industry "Gold Standards" and assigns performance ratings ('Elite', 'Above Average', etc.).
 
 ### 🔒 Security & Auth Layer (`/core/auth.py`)
 - **JWT-Based Authentication**: OAuth2 with Password Flow.
