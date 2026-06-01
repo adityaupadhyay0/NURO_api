@@ -51,6 +51,22 @@ class MarketingResult(Base):
     notes = Column(String, nullable=True)
     created_at = Column(DateTime, default=get_utc_now)
 
+class GlobalBenchmark(Base):
+    __tablename__ = 'global_benchmarks'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    industry = Column(String, index=True)
+    platform = Column(String, index=True)
+    media_type = Column(String, index=True)
+
+    # Target KPIs
+    scroll_stop_rate = Column(Float)
+    purchase_intent = Column(Float)
+    clarity_score = Column(Float)
+    viral_potential = Column(Float)
+    winning_probability = Column(Float)
+
+    updated_at = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
+
 # Database Setup
 import logging
 from core.config import DB_PATH
@@ -68,6 +84,27 @@ def init_db():
     if not db.query(Campaign).filter_by(name="Default Campaign").first():
         db.add(Campaign(name="Default Campaign"))
         db.commit()
+
+    # Seed 'Gold Standard' Benchmarks
+    if not db.query(GlobalBenchmark).first():
+        benchmarks = [
+            GlobalBenchmark(
+                industry="D2C", platform="Meta", media_type="video",
+                scroll_stop_rate=72.5, purchase_intent=65.0, clarity_score=88.0, viral_potential=45.0, winning_probability=68.0
+            ),
+            GlobalBenchmark(
+                industry="SaaS", platform="LinkedIn", media_type="text",
+                scroll_stop_rate=55.0, purchase_intent=48.5, clarity_score=92.0, viral_potential=25.0, winning_probability=52.0
+            ),
+            GlobalBenchmark(
+                industry="Info Products", platform="TikTok", media_type="video",
+                scroll_stop_rate=88.5, purchase_intent=72.0, clarity_score=75.0, viral_potential=82.0, winning_probability=78.5
+            )
+        ]
+        db.add_all(benchmarks)
+        db.commit()
+        logger.info("Seeded initial 'Gold Standard' benchmarks.")
+
     db.close()
 
 if __name__ == "__main__":
