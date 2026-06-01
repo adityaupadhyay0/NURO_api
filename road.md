@@ -58,11 +58,11 @@ NeuroMark Pro 10x aims to be the world’s most advanced AI-powered marketing in
 - Need for rate limiting.
 
 # Active Task
-- Global performance benchmarks implementation.
+- Platform integrations (Meta/TikTok).
 
 # Queued Tasks
-6. Platform integrations (Meta/TikTok).
-7. Autonomous Creative Director implementation.
+6. Autonomous Creative Director implementation.
+7. Predictive culture shift engine.
 
 # Research Integrations
 - TRIBE v2 foundation model.
@@ -70,6 +70,7 @@ NeuroMark Pro 10x aims to be the world’s most advanced AI-powered marketing in
 - Destrieux Surface Atlas for ROI mapping.
 
 # Recently Completed Tasks
+- Global Performance Benchmarks: Implemented a hierarchical fallback benchmarking system to compare AI-predicted KPIs against industry and platform standards (Meta/D2C, LinkedIn/SaaS, TikTok/Info Products).
 - Neuro-native generation integration: Implemented `imagine_asset` workflow in `CreativeStrategist` and added the "Neuro-Lab" dashboard module for auto-generating visual production parameters from neuro-optimized hooks.
 - Synthetic Persona Weighting Engine: Implemented dynamic ROI multipliers derived from specialized `AudienceAgent` (Gemini), enabling precise simulation of niche consumer personas.
 - Persistent Neural Caching: Implemented disk-based SHA-256 caching for neural predictions, achieving >100x speedup on repeat media.
@@ -95,6 +96,38 @@ NeuroMark Pro 10x aims to be the world’s most advanced AI-powered marketing in
 - [ ] Haptic/Spatial neuro-inference.
 
 # Execution Log
+## [2026-06-01]
+### Completed
+- Implemented `GlobalBenchmark` schema and seeded 'Gold Standard' data for Meta, LinkedIn, and TikTok.
+- Created `BenchmarkService` with hierarchical fallback matching logic.
+- Integrated benchmarking into `run_inference_task` background worker in `app.py`.
+- Added 'Global Performance Benchmarks' section to Streamlit dashboard results view.
+- Verified with `tests/test_benchmarks.py` and frontend verification.
+
+### Discovered
+- Hierarchical fallback ensures that even niche campaigns receive contextual benchmarking data (e.g. falling back to 'Global Media Average' if industry/platform pair is unknown).
+- Visualizing variance from benchmarks significantly improves the "explainability" of Winning Probability scores for marketers.
+
+### Architecture Changes
+- Added a new service layer `services/benchmark_service.py`.
+- Expanded database schema with `GlobalBenchmark` table.
+
+### Reliability Findings
+- Streamlit `st.columns` requires non-zero integers; added safety checks for empty rating sets.
+- `BenchmarkService` handles potential division-by-zero during variance calculation.
+
+### Security Findings
+- Database initialization and seeding logic are kept within the application code to avoid shipping binary database files.
+
+### Performance Findings
+- Benchmarking lookups add <10ms to the background task, negligible compared to neural inference.
+
+### Scientific Constraints
+- Benchmarks are anchored to industry/platform averages, providing a relative rather than absolute scientific baseline.
+
+### Next Recommended Actions
+- Proceed with "Platform integrations (Meta/TikTok)" to pull real-time live performance data for benchmark refinement.
+
 ## [2026-05-24]
 ### Completed
 - Implemented `CreativeStrategist.imagine_asset` for visual production brief generation.

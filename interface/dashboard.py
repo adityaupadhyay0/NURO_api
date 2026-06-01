@@ -175,6 +175,29 @@ with tab1:
 
                     st.metric("Predicted Auction CPM", data.get("predicted_cpm", "$0.00"), help="Estimated cost per 1000 impressions based on segment competition.")
 
+                    # Global Performance Benchmarks
+                    if "benchmark_report" in data:
+                        st.divider()
+                        st.subheader("🌎 Global Performance Benchmarks")
+                        b_report = data["benchmark_report"]
+                        st.info(f"Comparing against **{b_report['context']['matched_industry']}** standards on **{b_report['context']['matched_platform']}**.")
+
+                        if b_report.get("overall"):
+                            ov = b_report["overall"]
+                            color = "green" if ov['variance_pct'] > 0 else "red"
+                            st.markdown(f"#### Overall Rating: **{ov['rating']}**")
+                            st.markdown(f"Winning Probability is **{ov['variance_pct']:+.1f}%** relative to market average ({ov['benchmark']}%).")
+
+                        if b_report.get("ratings"):
+                            cols = st.columns(len(b_report["ratings"]))
+                            for i, (kpi, b_data) in enumerate(b_report["ratings"].items()):
+                                with cols[i]:
+                                    color = "green" if b_data['variance_pct'] > 0 else "red"
+                                    st.markdown(f"**{kpi}**")
+                                    st.markdown(f"### {b_data['rating']}")
+                                    st.markdown(f"<span style='color:{color}'>{b_data['variance_pct']:+.1f}%</span> vs benchmark", unsafe_allow_html=True)
+                                    st.caption(f"Target: {b_data['benchmark']}%")
+
                     if "creative_fatigue" in data:
                         k1, k2, k3 = st.columns(3)
                         k1.metric("Fatigue Index", f"{data['creative_fatigue']['fatigue_index']:.1f}/100")
