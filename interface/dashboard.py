@@ -184,6 +184,21 @@ with tab1:
                     st.markdown("#### Predictive KPI Timeline")
                     st.line_chart(df.set_index("timestamp"))
 
+                    # Global Performance Benchmarks Section
+                    if "benchmark_report" in data and data["benchmark_report"]:
+                        st.divider()
+                        b_report = data["benchmark_report"]
+                        st.subheader(f"🌐 Global Performance Benchmarks ({b_report['context']['matched_industry']} / {b_report['context']['matched_platform']})")
+
+                        cols = st.columns(len(b_report["ratings"]))
+                        for i, (kpi, stats) in enumerate(b_report["ratings"].items()):
+                            with cols[i]:
+                                color = "green" if stats['variance_pct'] > 5 else "red" if stats['variance_pct'] < -5 else "gray"
+                                st.markdown(f"**{kpi}**")
+                                st.markdown(f"<h2 style='color: {color}; margin: 0;'>{stats['rating']}</h2>", unsafe_allow_html=True)
+                                st.markdown(f"**{stats['variance_pct']}%** vs Benchmark")
+                                st.caption(f"Avg: {stats['benchmark_avg']}%")
+
                     with st.expander("🔍 MOMENT-OF-IMPACT (MOI) PEAKS"):
                         for peak in data.get("moi_analysis", []):
                             st.write(f"🔹 **{peak['type']}** at {peak['timestamp']:.1f}s (Value: {peak['value']:.1f}%)")
