@@ -175,6 +175,25 @@ with tab1:
 
                     st.metric("Predicted Auction CPM", data.get("predicted_cpm", "$0.00"), help="Estimated cost per 1000 impressions based on segment competition.")
 
+                    if "benchmark_report" in data:
+                        st.divider()
+                        st.subheader("🌎 Global Performance Benchmarks")
+                        b_report = data["benchmark_report"]
+                        st.info(f"Comparison Basis: **{b_report['context']['matched_industry']}** benchmarks on **{b_report['context']['matched_platform']}**")
+
+                        b_cols = st.columns(len(b_report["comparisons"]))
+                        for i, (kpi, b_data) in enumerate(b_report["comparisons"].items()):
+                            color = "normal"
+                            if b_data["rating"] == "Elite": color = "normal"
+                            elif b_data["rating"] == "At Risk": color = "inverse"
+
+                            b_cols[i].metric(
+                                kpi,
+                                b_data["rating"],
+                                f"{b_data['variance_pct']:+.1f}% vs. Market",
+                                delta_color=color
+                            )
+
                     if "creative_fatigue" in data:
                         k1, k2, k3 = st.columns(3)
                         k1.metric("Fatigue Index", f"{data['creative_fatigue']['fatigue_index']:.1f}/100")
