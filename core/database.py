@@ -51,6 +51,22 @@ class MarketingResult(Base):
     notes = Column(String, nullable=True)
     created_at = Column(DateTime, default=get_utc_now)
 
+class GlobalBenchmark(Base):
+    __tablename__ = 'global_benchmarks'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    industry = Column(String, index=True)
+    platform = Column(String, index=True)
+    media_type = Column(String, index=True) # video, audio, text, url
+
+    # KPI Benchmarks
+    scroll_stop_rate = Column(Float)
+    purchase_intent = Column(Float)
+    clarity_score = Column(Float)
+    viral_potential = Column(Float)
+    winning_probability = Column(Float)
+
+    updated_at = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
+
 # Database Setup
 import logging
 from core.config import DB_PATH
@@ -64,10 +80,44 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 def init_db():
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
+
     # Initial mock campaign
     if not db.query(Campaign).filter_by(name="Default Campaign").first():
         db.add(Campaign(name="Default Campaign"))
         db.commit()
+
+    # Seed Global Benchmarks
+    if not db.query(GlobalBenchmark).first():
+        benchmarks = [
+            # D2C on Meta
+            GlobalBenchmark(
+                industry="D2C", platform="Meta", media_type="video",
+                scroll_stop_rate=35.5, purchase_intent=22.0, clarity_score=85.0,
+                viral_potential=15.0, winning_probability=45.0
+            ),
+            # SaaS on LinkedIn
+            GlobalBenchmark(
+                industry="SaaS", platform="LinkedIn", media_type="video",
+                scroll_stop_rate=25.0, purchase_intent=18.5, clarity_score=92.0,
+                viral_potential=5.0, winning_probability=38.0
+            ),
+            # Info Products on TikTok
+            GlobalBenchmark(
+                industry="Info Products", platform="TikTok", media_type="video",
+                scroll_stop_rate=55.0, purchase_intent=30.0, clarity_score=78.0,
+                viral_potential=40.0, winning_probability=52.0
+            ),
+            # Global Averages
+            GlobalBenchmark(
+                industry="Global", platform="Global", media_type="video",
+                scroll_stop_rate=30.0, purchase_intent=20.0, clarity_score=80.0,
+                viral_potential=10.0, winning_probability=40.0
+            )
+        ]
+        db.add_all(benchmarks)
+        db.commit()
+        logger.info("Global benchmarks seeded.")
+
     db.close()
 
 if __name__ == "__main__":
