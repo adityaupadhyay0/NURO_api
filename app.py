@@ -23,6 +23,7 @@ from core.auth import (
     require_viewer,
     ACCESS_TOKEN_EXPIRE_MINUTES
 )
+from services.benchmark_service import BenchmarkService
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from typing import List
@@ -41,6 +42,7 @@ from core.config import UPLOAD_DIR, RESULTS_DIR
 # Global instances
 engine = None
 brain = CampaignBrain()
+bench_service = BenchmarkService()
 
 class AnalysisResponse(BaseModel):
     task_id: str
@@ -85,11 +87,22 @@ def run_inference_task(task_id: str, file_path: str, media_type: str, audience_p
         # 1. Neural Inference
         results = eng.analyze_media(file_path, media_type=media_type, audience_params=audience_params)
 
-        # 2. Multi-Agent Orchestration (AaaS)
+        # 2. Global Performance Benchmarking
+        logger.info(f"Generating benchmark report for task: {task_id}")
+        benchmark_report = bench_service.get_performance_report(
+            db,
+            results["marketing_kpis"],
+            industry=audience_params.get("industry", "D2C"),
+            platform=audience_params.get("platform", "Meta"),
+            media_type=media_type
+        )
+        results["benchmark_report"] = benchmark_report
+
+        # 3. Multi-Agent Orchestration (AaaS)
         logger.info(f"Running Multi-Agent orchestration for task: {task_id}")
         brain_report = brain.run_campaign_optimization(results, audience_params, media_type, file_path)
 
-        # 3. Persistence
+        # 4. Persistence
         task.results = results
         task.ai_advice = json.dumps(brain_report)
         task.status = "completed"
