@@ -167,12 +167,50 @@ with tab1:
                     win_prob = data.get("winning_probability", 0)
                     st.metric("Winning Probability", f"{win_prob:.1f}%", help="Likelihood of this ad outperforming the platform average.")
 
-                    c1, c2, c3, c4 = st.columns(4)
-                    c1.metric("Scroll-Stop Rate", f"{df['ScrollStopRate'].mean():.1f}%")
-                    c2.metric("Purchase Intent", f"{df['PurchaseIntent'].mean():.1f}%")
-                    c3.metric("Clarity Score", f"{df['Clarity'].mean():.1f}%")
-                    c4.metric("Viral Potential", f"{df['ViralPotential'].mean():.1f}%")
+                    b_report = data.get("benchmark_report", {})
+                    ratings = b_report.get("ratings", {})
 
+                    def get_rating_color(rating):
+                        colors = {
+                            "Elite": "#10b981", # Emerald
+                            "Above Average": "#3b82f6", # Blue
+                            "Average": "#64748b", # Gray
+                            "Below Average": "#f59e0b", # Orange
+                            "At Risk": "#ef4444" # Red
+                        }
+                        return colors.get(rating, "#64748b")
+
+                    c1, c2, c3, c4 = st.columns(4)
+
+                    for i, (kpi, label) in enumerate([
+                        ("ScrollStopRate", "Scroll-Stop Rate"),
+                        ("PurchaseIntent", "Purchase Intent"),
+                        ("Clarity", "Clarity Score"),
+                        ("ViralPotential", "Viral Potential")
+                    ]):
+                        col = [c1, c2, c3, c4][i]
+                        val = df[kpi].mean()
+                        rating_data = ratings.get(kpi, {})
+                        rating = rating_data.get("rating", "N/A")
+                        color = get_rating_color(rating)
+
+                        col.metric(label, f"{val:.1f}%")
+                        col.markdown(f"<span style='color:{color}; font-weight:bold;'>{rating}</span>", unsafe_allow_html=True)
+
+                    st.divider()
+                    st.subheader("📊 Global Performance Benchmarking")
+                    if b_report:
+                        st.info(f"Matched Benchmark: **{b_report['context']['matched_industry']}** on **{b_report['context']['matched_platform']}** ({b_report['context']['match_type']})")
+
+                        bench_cols = st.columns(5)
+                        for i, kpi in enumerate(["ScrollStopRate", "PurchaseIntent", "Clarity", "ViralPotential", "WinningProbability"]):
+                            r_data = ratings.get(kpi, {})
+                            if r_data:
+                                var = r_data['variance_pct']
+                                color = "green" if var > 0 else "red"
+                                bench_cols[i].metric(kpi, f"{var:+.1f}%", delta=f"{var:+.1f}%", delta_color="normal")
+
+                    st.divider()
                     st.metric("Predicted Auction CPM", data.get("predicted_cpm", "$0.00"), help="Estimated cost per 1000 impressions based on segment competition.")
 
                     if "creative_fatigue" in data:
