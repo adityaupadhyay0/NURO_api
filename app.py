@@ -13,6 +13,7 @@ from slowapi.errors import RateLimitExceeded
 from core.neuro_engine import NeuroEngine
 from services.brain_orchestrator import CampaignBrain
 from core.database import SessionLocal, AnalysisTask, Campaign, MarketingResult, User
+from services.benchmark_service import BenchmarkService
 from core.auth import (
     get_password_hash,
     verify_password,
@@ -85,11 +86,21 @@ def run_inference_task(task_id: str, file_path: str, media_type: str, audience_p
         # 1. Neural Inference
         results = eng.analyze_media(file_path, media_type=media_type, audience_params=audience_params)
 
-        # 2. Multi-Agent Orchestration (AaaS)
+        # 2. Benchmarking
+        with BenchmarkService(db=db) as benchmark_service:
+            benchmark_report = benchmark_service.get_performance_report(
+                results["marketing_kpis"],
+                audience_params.get("industry", "D2C"),
+                audience_params.get("platform", "Meta"),
+                media_type
+            )
+            results["benchmark_report"] = benchmark_report
+
+        # 3. Multi-Agent Orchestration (AaaS)
         logger.info(f"Running Multi-Agent orchestration for task: {task_id}")
         brain_report = brain.run_campaign_optimization(results, audience_params, media_type, file_path)
 
-        # 3. Persistence
+        # 4. Persistence
         task.results = results
         task.ai_advice = json.dumps(brain_report)
         task.status = "completed"
