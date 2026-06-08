@@ -161,17 +161,53 @@ with tab1:
                     df["timestamp"] = data["timestamps"]
 
                     st.subheader("🎯 Predictive Performance Summary")
+
+                    b_report = data.get("benchmark_report")
+                    if b_report:
+                        matched = b_report['context']
+                        st.caption(f"📊 Benchmarked against: **{matched['matched_industry']} / {matched['matched_platform']} / {matched['matched_media']}** averages.")
+
                     k1, k2, k3, k4 = st.columns(4)
+
+                    # Rating Colors
+                    rating_colors = {
+                        "Elite": "#10b981", # Emerald
+                        "Above Average": "#3b82f6", # Blue
+                        "Average": "#64748b", # Gray
+                        "Below Average": "#f59e0b", # Orange
+                        "At Risk": "#ef4444" # Red
+                    }
+
+                    def get_metric_html(label, value, key):
+                        rating_info = b_report['ratings'].get(key) if b_report else None
+                        if rating_info:
+                            color = rating_colors.get(rating_info['rating'], "#64748b")
+                            return f"""
+                            <div style="background-color: white; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 10px;">
+                                <p style="color: #64748b; font-size: 0.8em; margin: 0;">{label}</p>
+                                <h2 style="margin: 5px 0;">{value}</h2>
+                                <p style="color: {color}; font-weight: bold; font-size: 0.9em; margin: 0;">
+                                    {rating_info['rating']} ({rating_info['variance_pct']:+.1f}%)
+                                </p>
+                            </div>
+                            """
+                        return f"""
+                        <div style="background-color: white; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 10px;">
+                            <p style="color: #64748b; font-size: 0.8em; margin: 0;">{label}</p>
+                            <h2 style="margin: 5px 0;">{value}</h2>
+                        </div>
+                        """
 
                     # Winning Probability Large Gauge
                     win_prob = data.get("winning_probability", 0)
-                    st.metric("Winning Probability", f"{win_prob:.1f}%", help="Likelihood of this ad outperforming the platform average.")
+                    # st.metric("Winning Probability", f"{win_prob:.1f}%", help="Likelihood of this ad outperforming the platform average.")
+                    st.markdown(get_metric_html("Winning Probability", f"{win_prob:.1f}%", "WinningProbability"), unsafe_allow_html=True)
 
                     c1, c2, c3, c4 = st.columns(4)
-                    c1.metric("Scroll-Stop Rate", f"{df['ScrollStopRate'].mean():.1f}%")
-                    c2.metric("Purchase Intent", f"{df['PurchaseIntent'].mean():.1f}%")
-                    c3.metric("Clarity Score", f"{df['Clarity'].mean():.1f}%")
-                    c4.metric("Viral Potential", f"{df['ViralPotential'].mean():.1f}%")
+                    with c1: st.markdown(get_metric_html("Scroll-Stop Rate", f"{df['ScrollStopRate'].mean():.1f}%", "ScrollStopRate"), unsafe_allow_html=True)
+                    with c2: st.markdown(get_metric_html("Purchase Intent", f"{df['PurchaseIntent'].mean():.1f}%", "PurchaseIntent"), unsafe_allow_html=True)
+                    with c3: st.markdown(get_metric_html("Clarity Score", f"{df['Clarity'].mean():.1f}%", "Clarity"), unsafe_allow_html=True)
+                    with c4: st.markdown(get_metric_html("Viral Potential", f"{df['ViralPotential'].mean():.1f}%", "ViralPotential"), unsafe_allow_html=True)
 
                     st.metric("Predicted Auction CPM", data.get("predicted_cpm", "$0.00"), help="Estimated cost per 1000 impressions based on segment competition.")
 
