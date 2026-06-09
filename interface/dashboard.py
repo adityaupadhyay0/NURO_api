@@ -175,6 +175,29 @@ with tab1:
 
                     st.metric("Predicted Auction CPM", data.get("predicted_cpm", "$0.00"), help="Estimated cost per 1000 impressions based on segment competition.")
 
+                    # Global Benchmarks Section
+                    if "benchmark_report" in data:
+                        st.divider()
+                        b_report = data["benchmark_report"]
+                        st.subheader(f"🌐 Global Performance Benchmarks ({b_report['context']['match_type']})")
+                        st.caption(f"Comparing against {b_report['context']['matched_industry']} standards on {b_report['context']['matched_platform']}.")
+
+                        cols = st.columns(len(b_report["comparisons"]))
+                        for i, (kpi, stats) in enumerate(b_report["comparisons"].items()):
+                            color = "#10b981" if stats["rating"] == "Elite" else \
+                                    "#3b82f6" if stats["rating"] == "Above Average" else \
+                                    "#64748b" if stats["rating"] == "Average" else \
+                                    "#f59e0b" if stats["rating"] == "Below Average" else "#ef4444"
+
+                            with cols[i]:
+                                st.markdown(f"""
+                                    <div style="background-color: {color}; color: white; padding: 10px; border-radius: 8px; text-align: center;">
+                                        <div style="font-size: 0.8em; opacity: 0.9;">{kpi}</div>
+                                        <div style="font-size: 1.2em; font-weight: bold;">{stats['rating']}</div>
+                                        <div style="font-size: 0.9em;">{stats['variance_pct']}% vs Bench</div>
+                                    </div>
+                                """, unsafe_allow_html=True)
+
                     if "creative_fatigue" in data:
                         k1, k2, k3 = st.columns(3)
                         k1.metric("Fatigue Index", f"{data['creative_fatigue']['fatigue_index']:.1f}/100")

@@ -1,8 +1,11 @@
 from sqlalchemy import create_engine, Column, String, Float, Integer, JSON, DateTime, ForeignKey
 from sqlalchemy.orm import declarative_base, sessionmaker
 from datetime import datetime, UTC
+import logging
+from core.config import DB_PATH
 
 Base = declarative_base()
+logger = logging.getLogger(__name__)
 
 def get_utc_now():
     return datetime.now(UTC)
@@ -51,12 +54,23 @@ class MarketingResult(Base):
     notes = Column(String, nullable=True)
     created_at = Column(DateTime, default=get_utc_now)
 
+class GlobalBenchmark(Base):
+    __tablename__ = 'global_benchmarks'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    industry = Column(String, index=True) # e.g., D2C, SaaS
+    platform = Column(String, index=True) # e.g., Meta, TikTok
+    media_type = Column(String, index=True) # e.g., video, text
+
+    # Benchmarks (Aggregated Means)
+    avg_scroll_stop_rate = Column(Float)
+    avg_purchase_intent = Column(Float)
+    avg_clarity = Column(Float)
+    avg_viral_potential = Column(Float)
+    avg_winning_probability = Column(Float)
+
+    last_updated = Column(DateTime, default=get_utc_now)
+
 # Database Setup
-import logging
-from core.config import DB_PATH
-
-logger = logging.getLogger(__name__)
-
 logger.info(f"Connecting to database at {DB_PATH}")
 engine = create_engine(DB_PATH)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -68,6 +82,55 @@ def init_db():
     if not db.query(Campaign).filter_by(name="Default Campaign").first():
         db.add(Campaign(name="Default Campaign"))
         db.commit()
+
+    # Seed Global Benchmarks (Gold Standard)
+    if not db.query(GlobalBenchmark).first():
+        benchmarks = [
+            # Meta - D2C - Video
+            GlobalBenchmark(
+                industry="D2C", platform="Meta", media_type="video",
+                avg_scroll_stop_rate=72.5, avg_purchase_intent=65.0,
+                avg_clarity=85.0, avg_viral_potential=55.0,
+                avg_winning_probability=68.0
+            ),
+            # LinkedIn - SaaS - Video
+            GlobalBenchmark(
+                industry="SaaS", platform="LinkedIn", media_type="video",
+                avg_scroll_stop_rate=45.0, avg_purchase_intent=52.0,
+                avg_clarity=92.0, avg_viral_potential=30.0,
+                avg_winning_probability=55.0
+            ),
+            # TikTok - Info Products - Video
+            GlobalBenchmark(
+                industry="Info Products", platform="TikTok", media_type="video",
+                avg_scroll_stop_rate=88.0, avg_purchase_intent=45.0,
+                avg_clarity=75.0, avg_viral_potential=85.0,
+                avg_winning_probability=62.0
+            ),
+            # Global Defaults
+            GlobalBenchmark(
+                industry="Global", platform="Global", media_type="video",
+                avg_scroll_stop_rate=60.0, avg_purchase_intent=50.0,
+                avg_clarity=80.0, avg_viral_potential=40.0,
+                avg_winning_probability=50.0
+            ),
+            GlobalBenchmark(
+                industry="Global", platform="Global", media_type="text",
+                avg_scroll_stop_rate=40.0, avg_purchase_intent=30.0,
+                avg_clarity=90.0, avg_viral_potential=20.0,
+                avg_winning_probability=35.0
+            ),
+            GlobalBenchmark(
+                industry="Global", platform="Global", media_type="url",
+                avg_scroll_stop_rate=55.0, avg_purchase_intent=45.0,
+                avg_clarity=85.0, avg_viral_potential=25.0,
+                avg_winning_probability=48.0
+            )
+        ]
+        db.add_all(benchmarks)
+        db.commit()
+        logger.info("Global Benchmarks seeded.")
+
     db.close()
 
 if __name__ == "__main__":
