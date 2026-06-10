@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, Column, String, Float, Integer, JSON, DateTime, ForeignKey
+from sqlalchemy import create_engine, Column, String, Float, Integer, JSON, DateTime, ForeignKey, Index
 from sqlalchemy.orm import declarative_base, sessionmaker
 from datetime import datetime, UTC
 
@@ -51,6 +51,20 @@ class MarketingResult(Base):
     notes = Column(String, nullable=True)
     created_at = Column(DateTime, default=get_utc_now)
 
+class GlobalBenchmark(Base):
+    __tablename__ = 'global_benchmarks'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    industry = Column(String, index=True) # e.g. D2C, SaaS, Info Products
+    platform = Column(String, index=True) # e.g. Meta, TikTok, LinkedIn
+    media_type = Column(String, index=True) # e.g. video, text, url
+    kpi_name = Column(String) # e.g. ScrollStopRate, PurchaseIntent
+    benchmark_value = Column(Float)
+    last_updated = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
+
+    __table_args__ = (
+        Index('ix_benchmark_lookup', 'industry', 'platform', 'media_type'),
+    )
+
 # Database Setup
 import logging
 from core.config import DB_PATH
@@ -68,6 +82,39 @@ def init_db():
     if not db.query(Campaign).filter_by(name="Default Campaign").first():
         db.add(Campaign(name="Default Campaign"))
         db.commit()
+
+    # Seed Global Benchmarks
+    if not db.query(GlobalBenchmark).first():
+        benchmarks = [
+            # Meta - D2C - Video
+            {"industry": "D2C", "platform": "Meta", "media_type": "video", "kpi_name": "ScrollStopRate", "benchmark_value": 65.0},
+            {"industry": "D2C", "platform": "Meta", "media_type": "video", "kpi_name": "PurchaseIntent", "benchmark_value": 45.0},
+            {"industry": "D2C", "platform": "Meta", "media_type": "video", "kpi_name": "Clarity", "benchmark_value": 80.0},
+            {"industry": "D2C", "platform": "Meta", "media_type": "video", "kpi_name": "ViralPotential", "benchmark_value": 50.0},
+
+            # TikTok - Info Products - Video
+            {"industry": "Info Products", "platform": "TikTok", "media_type": "video", "kpi_name": "ScrollStopRate", "benchmark_value": 78.0},
+            {"industry": "Info Products", "platform": "TikTok", "media_type": "video", "kpi_name": "PurchaseIntent", "benchmark_value": 55.0},
+            {"industry": "Info Products", "platform": "TikTok", "media_type": "video", "kpi_name": "Clarity", "benchmark_value": 70.0},
+            {"industry": "Info Products", "platform": "TikTok", "media_type": "video", "kpi_name": "ViralPotential", "benchmark_value": 85.0},
+
+            # LinkedIn - SaaS - Video
+            {"industry": "SaaS", "platform": "LinkedIn", "media_type": "video", "kpi_name": "ScrollStopRate", "benchmark_value": 52.0},
+            {"industry": "SaaS", "platform": "LinkedIn", "media_type": "video", "kpi_name": "PurchaseIntent", "benchmark_value": 38.0},
+            {"industry": "SaaS", "platform": "LinkedIn", "media_type": "video", "kpi_name": "Clarity", "benchmark_value": 92.0},
+            {"industry": "SaaS", "platform": "LinkedIn", "media_type": "video", "kpi_name": "ViralPotential", "benchmark_value": 35.0},
+
+            # Global Defaults (Fallback)
+            {"industry": "Global", "platform": "Global", "media_type": "video", "kpi_name": "ScrollStopRate", "benchmark_value": 60.0},
+            {"industry": "Global", "platform": "Global", "media_type": "video", "kpi_name": "PurchaseIntent", "benchmark_value": 40.0},
+            {"industry": "Global", "platform": "Global", "media_type": "video", "kpi_name": "Clarity", "benchmark_value": 80.0},
+            {"industry": "Global", "platform": "Global", "media_type": "video", "kpi_name": "ViralPotential", "benchmark_value": 45.0},
+        ]
+        for b_data in benchmarks:
+            db.add(GlobalBenchmark(**b_data))
+        db.commit()
+        logger.info("Global Benchmarks seeded.")
+
     db.close()
 
 if __name__ == "__main__":
