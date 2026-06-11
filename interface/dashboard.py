@@ -175,6 +175,35 @@ with tab1:
 
                     st.metric("Predicted Auction CPM", data.get("predicted_cpm", "$0.00"), help="Estimated cost per 1000 impressions based on segment competition.")
 
+                    if "benchmark_report" in data:
+                        b_report = data["benchmark_report"]
+                        st.divider()
+                        st.subheader(f"📊 Global Performance Benchmarks ({b_report['context']['matched_industry']} on {b_report['context']['matched_platform']})")
+
+                        cols = st.columns(4)
+                        metrics = ["ScrollStopRate", "PurchaseIntent", "Clarity", "ViralPotential"]
+                        display_names = ["Scroll-Stop", "Purchase Intent", "Clarity", "Viral Potential"]
+
+                        colors = {
+                            "Elite": "#10b981", # Emerald
+                            "Above Average": "#3b82f6", # Blue
+                            "Average": "#64748b", # Gray
+                            "Below Average": "#f59e0b", # Orange
+                            "At Risk": "#ef4444" # Red
+                        }
+
+                        for i, m in enumerate(metrics):
+                            rating = b_report["ratings"][m]
+                            variance = b_report["variances"][m]
+                            cols[i].markdown(f"""
+                                <div style="background-color: {colors[rating]}22; padding: 15px; border-radius: 10px; border-left: 5px solid {colors[rating]};">
+                                    <p style="margin:0; font-size: 0.8em; color: #64748b;">{display_names[i]}</p>
+                                    <h4 style="margin:0; color: {colors[rating]};">{rating}</h4>
+                                    <p style="margin:0; font-size: 0.9em; font-weight: bold;">{variance:+.1f}% vs Benchmark</p>
+                                </div>
+                            """, unsafe_allow_html=True)
+                        st.divider()
+
                     if "creative_fatigue" in data:
                         k1, k2, k3 = st.columns(3)
                         k1.metric("Fatigue Index", f"{data['creative_fatigue']['fatigue_index']:.1f}/100")

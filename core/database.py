@@ -51,6 +51,21 @@ class MarketingResult(Base):
     notes = Column(String, nullable=True)
     created_at = Column(DateTime, default=get_utc_now)
 
+class GlobalBenchmark(Base):
+    __tablename__ = 'global_benchmarks'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    industry = Column(String, index=True)
+    platform = Column(String, index=True)
+    media_type = Column(String, index=True)
+
+    # Gold Standard Averages
+    scroll_stop_rate = Column(Float)
+    purchase_intent = Column(Float)
+    clarity = Column(Float)
+    viral_potential = Column(Float)
+
+    last_updated = Column(DateTime, default=get_utc_now)
+
 # Database Setup
 import logging
 from core.config import DB_PATH
@@ -68,6 +83,28 @@ def init_db():
     if not db.query(Campaign).filter_by(name="Default Campaign").first():
         db.add(Campaign(name="Default Campaign"))
         db.commit()
+
+    # Seed Global Benchmarks
+    if not db.query(GlobalBenchmark).first():
+        benchmarks = [
+            # Meta Benchmarks
+            GlobalBenchmark(industry="D2C", platform="Meta", media_type="video", scroll_stop_rate=65.0, purchase_intent=45.0, clarity=85.0, viral_potential=50.0),
+            GlobalBenchmark(industry="SaaS", platform="Meta", media_type="video", scroll_stop_rate=50.0, purchase_intent=30.0, clarity=92.0, viral_potential=25.0),
+            # LinkedIn Benchmarks
+            GlobalBenchmark(industry="SaaS", platform="LinkedIn", media_type="video", scroll_stop_rate=40.0, purchase_intent=35.0, clarity=90.0, viral_potential=20.0),
+            # TikTok Benchmarks
+            GlobalBenchmark(industry="Info Products", platform="TikTok", media_type="video", scroll_stop_rate=80.0, purchase_intent=55.0, clarity=70.0, viral_potential=85.0),
+            GlobalBenchmark(industry="D2C", platform="TikTok", media_type="video", scroll_stop_rate=75.0, purchase_intent=40.0, clarity=75.0, viral_potential=90.0),
+            # Global fallbacks (null industry/platform)
+            GlobalBenchmark(industry=None, platform="Meta", media_type="video", scroll_stop_rate=55.0, purchase_intent=35.0, clarity=85.0, viral_potential=40.0),
+            GlobalBenchmark(industry=None, platform="TikTok", media_type="video", scroll_stop_rate=70.0, purchase_intent=45.0, clarity=75.0, viral_potential=75.0),
+            GlobalBenchmark(industry="D2C", platform=None, media_type="video", scroll_stop_rate=60.0, purchase_intent=40.0, clarity=80.0, viral_potential=60.0),
+            GlobalBenchmark(industry=None, platform=None, media_type="video", scroll_stop_rate=50.0, purchase_intent=30.0, clarity=80.0, viral_potential=30.0)
+        ]
+        db.add_all(benchmarks)
+        db.commit()
+        logger.info("Seeded initial Global Benchmarks.")
+
     db.close()
 
 if __name__ == "__main__":
