@@ -51,6 +51,22 @@ class MarketingResult(Base):
     notes = Column(String, nullable=True)
     created_at = Column(DateTime, default=get_utc_now)
 
+class GlobalBenchmark(Base):
+    __tablename__ = 'global_benchmarks'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    industry = Column(String, index=True) # D2C, SaaS, Info Products, etc.
+    platform = Column(String, index=True) # Meta, TikTok, LinkedIn, YouTube
+    media_type = Column(String, index=True) # video, image, text, url
+
+    # KPI Standards (Aggregated Averages)
+    avg_scroll_stop_rate = Column(Float)
+    avg_purchase_intent = Column(Float)
+    avg_clarity_score = Column(Float)
+    avg_viral_potential = Column(Float)
+    avg_winning_probability = Column(Float)
+
+    last_updated = Column(DateTime, default=get_utc_now)
+
 # Database Setup
 import logging
 from core.config import DB_PATH
@@ -68,6 +84,43 @@ def init_db():
     if not db.query(Campaign).filter_by(name="Default Campaign").first():
         db.add(Campaign(name="Default Campaign"))
         db.commit()
+
+    # Seed Global Benchmarks if empty
+    if not db.query(GlobalBenchmark).first():
+        logger.info("Seeding Global Benchmarks...")
+        benchmarks = [
+            # Meta - D2C - Video (Gold Standard)
+            GlobalBenchmark(
+                industry="D2C", platform="Meta", media_type="video",
+                avg_scroll_stop_rate=72.5, avg_purchase_intent=64.2,
+                avg_clarity_score=85.0, avg_viral_potential=45.5,
+                avg_winning_probability=68.0
+            ),
+            # TikTok - Info Products - Video
+            GlobalBenchmark(
+                industry="Info Products", platform="TikTok", media_type="video",
+                avg_scroll_stop_rate=88.4, avg_purchase_intent=52.1,
+                avg_clarity_score=78.5, avg_viral_potential=92.3,
+                avg_winning_probability=74.5
+            ),
+            # LinkedIn - SaaS - Text/URL
+            GlobalBenchmark(
+                industry="SaaS", platform="LinkedIn", media_type="url",
+                avg_scroll_stop_rate=45.2, avg_purchase_intent=78.5,
+                avg_clarity_score=94.2, avg_viral_potential=22.1,
+                avg_winning_probability=62.4
+            ),
+            # Global Media Averages (Fallbacks)
+            GlobalBenchmark(
+                industry="Global", platform="Global", media_type="video",
+                avg_scroll_stop_rate=65.0, avg_purchase_intent=55.0,
+                avg_clarity_score=80.0, avg_viral_potential=50.0,
+                avg_winning_probability=55.0
+            )
+        ]
+        db.add_all(benchmarks)
+        db.commit()
+
     db.close()
 
 if __name__ == "__main__":

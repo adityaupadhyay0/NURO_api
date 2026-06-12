@@ -173,6 +173,25 @@ with tab1:
                     c3.metric("Clarity Score", f"{df['Clarity'].mean():.1f}%")
                     c4.metric("Viral Potential", f"{df['ViralPotential'].mean():.1f}%")
 
+                    if "benchmark_report" in data:
+                        st.divider()
+                        st.subheader("📊 Global Performance Benchmarks")
+                        b_report = data["benchmark_report"]
+                        st.info(f"Comparing against **{b_report['context']['matched_industry']}** industry standards on **{b_report['context']['matched_platform']}** ({b_report['context']['match_type']})")
+
+                        cols = st.columns(len(b_report["ratings"]))
+                        for i, (kpi, rating) in enumerate(b_report["ratings"].items()):
+                            variance = b_report["variances"][kpi]
+                            color = "#10b981" if "Elite" in rating else "#3b82f6" if "Above" in rating else "#f59e0b" if "Below" in rating else "#ef4444" if "Risk" in rating else "#64748b"
+                            cols[i].markdown(f"""
+                                <div style="background-color: {color}; padding: 10px; border-radius: 8px; color: white; text-align: center;">
+                                    <small>{kpi}</small><br>
+                                    <strong>{rating}</strong><br>
+                                    <small>{variance:+.1f}% vs Bench</small>
+                                </div>
+                            """, unsafe_allow_html=True)
+                        st.divider()
+
                     st.metric("Predicted Auction CPM", data.get("predicted_cpm", "$0.00"), help="Estimated cost per 1000 impressions based on segment competition.")
 
                     if "creative_fatigue" in data:
