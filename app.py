@@ -12,6 +12,7 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from core.neuro_engine import NeuroEngine
 from services.brain_orchestrator import CampaignBrain
+from services.benchmark_service import BenchmarkService
 from core.database import SessionLocal, AnalysisTask, Campaign, MarketingResult, User
 from core.auth import (
     get_password_hash,
@@ -80,16 +81,52 @@ def run_inference_task(task_id: str, file_path: str, media_type: str, audience_p
 
     try:
         logger.info(f"Starting inference task: {task_id} for {media_type}")
-        eng = get_engine()
 
-        # 1. Neural Inference
-        results = eng.analyze_media(file_path, media_type=media_type, audience_params=audience_params)
+        if os.environ.get("MOCK_INFERENCE") == "true":
+            logger.info(f"MOCK_INFERENCE is true. Using mock results for task {task_id}")
+            results = {
+                "winning_probability": 72.4,
+                "marketing_kpis": {
+                    "ScrollStopRate": [70, 75, 80],
+                    "PurchaseIntent": [60, 65, 70],
+                    "Clarity": [85, 90, 95],
+                    "ViralPotential": [40, 50, 60],
+                    "BrandRecall": [50, 60, 70],
+                    "ConversionFriction": [10, 15, 20]
+                },
+                "neuro_metrics": {
+                    "Attention": [70, 75, 80],
+                    "Emotion": [60, 65, 70],
+                    "Reward": [60, 65, 70],
+                    "Memory": [50, 60, 70],
+                    "CognitiveLoad": [10, 15, 20],
+                    "VisualEngagement": [70, 75, 80]
+                },
+                "timestamps": [0, 1, 2],
+                "creative_fatigue": {"fatigue_index": 45.0, "estimated_days": 18},
+                "vibe_analysis": "Excitement",
+                "moi_analysis": [{"timestamp": 1, "type": "Emotional Peak", "value": 65}]
+            }
+        else:
+            eng = get_engine()
+            # 1. Neural Inference
+            results = eng.analyze_media(file_path, media_type=media_type, audience_params=audience_params)
 
-        # 2. Multi-Agent Orchestration (AaaS)
+        # 2. Performance Benchmarking
+        with BenchmarkService(db_session=db) as bench_service:
+            b_report = bench_service.calculate_performance_report(
+                results,
+                audience_params.get("industry"),
+                audience_params.get("platform"),
+                media_type
+            )
+            results["benchmark_report"] = b_report
+
+        # 3. Multi-Agent Orchestration (AaaS)
         logger.info(f"Running Multi-Agent orchestration for task: {task_id}")
         brain_report = brain.run_campaign_optimization(results, audience_params, media_type, file_path)
 
-        # 3. Persistence
+        # 4. Persistence
         task.results = results
         task.ai_advice = json.dumps(brain_report)
         task.status = "completed"
