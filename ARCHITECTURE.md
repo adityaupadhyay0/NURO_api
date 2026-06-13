@@ -20,6 +20,7 @@ Our "Brain" is not a single LLM, but a collaborative ecosystem of specialized ag
 
 ### ⚙️ Orchestration Layer (`/services`)
 - **`brain_orchestrator.py`**: The "Conductor." Coordinates communication between agents and ensures that raw neuro-data is translated into actionable marketing strategy.
+- **`benchmark_service.py`**: The "Standard." Manages global performance benchmarking using a hierarchical fallback system to provide performance ratings (Elite to At Risk) against industry standards.
 
 ### 🔒 Security & Auth Layer (`/core/auth.py`)
 - **JWT-Based Authentication**: OAuth2 with Password Flow.
@@ -53,7 +54,11 @@ We apply a proprietary **Deterministic Calibration** layer between the raw scien
 3. **Marketing KPI Calculation**:
    - *Scroll-Stop Rate* = Attention (70%) + Visual Engagement (30%)
    - *Purchase Intent* = Reward (60%) + Emotion (40%) - Friction (20%)
-4. **Audience-Aware Weighting**: KPIs are adjusted based on:
+4. **Global Performance Benchmarking**:
+   - KPIs are compared against a hierarchical "Gold Standard" database.
+   - Fallback Logic: Exact Match -> Platform Average -> Industry Average -> Global Average.
+   - Ratings assigned based on variance (Elite, Above Average, Average, Below Average, At Risk).
+5. **Audience-Aware Weighting**: KPIs are adjusted based on:
    - **Platform Context**: (e.g., TikTok requires higher hooks but offers higher virality).
    - **Audience Age**: (e.g., Gen Z has higher cognitive friction for traditional "salesy" ads).
    - **Industry Benchmarks**: Psychographic multipliers for SaaS, D2C, and Info-Products.

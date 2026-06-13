@@ -181,6 +181,30 @@ with tab1:
                         k2.metric("Est. Ad Life", f"{data['creative_fatigue']['estimated_days']} Days")
                         k3.metric("Creative Vibe", data.get("vibe_analysis", "Neutral"))
 
+                    # Global Performance Benchmarks
+                    if "benchmark_report" in data:
+                        st.divider()
+                        b_report = data["benchmark_report"]
+                        st.subheader(f"🌐 Global Performance Benchmarks ({b_report['context']['match_type']})")
+
+                        cols = st.columns(len(b_report["ratings"]))
+                        for i, (kpi, b_data) in enumerate(b_report["ratings"].items()):
+                            color = "#64748b" # Gray
+                            if b_data['rating'] == "Elite": color = "#10b981" # Emerald
+                            elif b_data['rating'] == "Above Average": color = "#3b82f6" # Blue
+                            elif b_data['rating'] == "Below Average": color = "#f59e0b" # Orange
+                            elif b_data['rating'] == "At Risk": color = "#ef4444" # Red
+
+                            with cols[i]:
+                                st.markdown(f"""
+                                <div style="padding:15px; border-radius:10px; border:1px solid #e2e8f0; border-left:5px solid {color}; background-color:white;">
+                                    <p style="font-size:0.8em; color:#64748b; margin-bottom:5px;">{kpi}</p>
+                                    <h3 style="margin:0; color:{color};">{b_data['rating']}</h3>
+                                    <p style="font-size:0.9em; margin-top:5px;">Variance: <b>{b_data['variance_pct']:+.1f}%</b></p>
+                                </div>
+                                """, unsafe_allow_html=True)
+                        st.divider()
+
                     st.markdown("#### Predictive KPI Timeline")
                     st.line_chart(df.set_index("timestamp"))
 
