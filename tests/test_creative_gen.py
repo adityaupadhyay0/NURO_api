@@ -22,14 +22,14 @@ def setup_db():
 
 @pytest.fixture
 def auth_header():
+    # Disable rate limiting for tests to ensure login succeeds during setup
+    app.state.limiter.enabled = False
     # Login
     response = client.post("/auth/token", data={"username": "test_marketer", "password": "password123"})
     token = response.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
 def test_generate_creative_endpoint(auth_header):
-    # Disable rate limiting for tests
-    app.state.limiter.enabled = False
 
     hook = "In just 7 days, watch your wrinkles vanish with our neuro-peptide serum."
     params = {
