@@ -188,6 +188,25 @@ with tab1:
                         for peak in data.get("moi_analysis", []):
                             st.write(f"🔹 **{peak['type']}** at {peak['timestamp']:.1f}s (Value: {peak['value']:.1f}%)")
 
+                    if "benchmark_report" in data:
+                        st.divider()
+                        st.subheader("🌐 Global Performance Benchmarks")
+                        b_report = data["benchmark_report"]
+
+                        st.info(f"Matched Benchmark Context: **{b_report['context']['matched_industry']}** on **{b_report['context']['matched_platform']}**")
+
+                        cols = st.columns(len(b_report["ratings"]))
+                        for i, (kpi, bdata) in enumerate(b_report["ratings"].items()):
+                            color = "#10b981" if bdata["rating"] == "Elite" else "#3b82f6" if bdata["rating"] == "Above Average" else "#64748b" if bdata["rating"] == "Average" else "#f59e0b" if bdata["rating"] == "Below Average" else "#ef4444"
+                            with cols[i]:
+                                st.markdown(f"""
+                                    <div style='padding: 10px; border-radius: 8px; border-left: 5px solid {color}; background-color: white; margin-bottom: 10px;'>
+                                        <div style='font-size: 0.8em; color: #64748b;'>{kpi}</div>
+                                        <div style='font-size: 1.2em; font-weight: bold; color: {color};'>{bdata['rating']}</div>
+                                        <div style='font-size: 0.9em; color: #1e293b;'>{bdata['variance_pct']:+.1f}% vs. Avg</div>
+                                    </div>
+                                """, unsafe_allow_html=True)
+
                     if "attention_heatmap" in data:
                         with st.expander("🔥 VISUAL ATTENTION HEATMAP"):
                             heat_data = np.array(data["attention_heatmap"])
