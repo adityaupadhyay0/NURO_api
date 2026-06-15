@@ -51,6 +51,15 @@ class MarketingResult(Base):
     notes = Column(String, nullable=True)
     created_at = Column(DateTime, default=get_utc_now)
 
+class GlobalBenchmark(Base):
+    __tablename__ = 'global_benchmarks'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    industry = Column(String, index=True)
+    platform = Column(String, index=True)
+    media_type = Column(String, index=True)
+    benchmarks = Column(JSON) # Standard scores (0-100) for comparison
+    last_updated = Column(DateTime, default=get_utc_now)
+
 # Database Setup
 import logging
 from core.config import DB_PATH
@@ -68,6 +77,31 @@ def init_db():
     if not db.query(Campaign).filter_by(name="Default Campaign").first():
         db.add(Campaign(name="Default Campaign"))
         db.commit()
+
+    # Seed Global Benchmarks
+    if not db.query(GlobalBenchmark).first():
+        benchmarks = [
+            GlobalBenchmark(
+                industry="D2C", platform="Meta", media_type="video",
+                benchmarks={"ScrollStopRate": 35.0, "PurchaseIntent": 25.0, "Clarity": 75.0, "ViralPotential": 30.0}
+            ),
+            GlobalBenchmark(
+                industry="SaaS", platform="LinkedIn", media_type="video",
+                benchmarks={"ScrollStopRate": 20.0, "PurchaseIntent": 15.0, "Clarity": 85.0, "ViralPotential": 10.0}
+            ),
+            GlobalBenchmark(
+                industry="Info Products", platform="TikTok", media_type="video",
+                benchmarks={"ScrollStopRate": 55.0, "PurchaseIntent": 40.0, "Clarity": 65.0, "ViralPotential": 60.0}
+            ),
+            GlobalBenchmark(
+                industry="D2C", platform="Meta", media_type="text",
+                benchmarks={"ScrollStopRate": 30.0, "PurchaseIntent": 20.0, "Clarity": 70.0, "ViralPotential": 25.0}
+            )
+        ]
+        db.add_all(benchmarks)
+        db.commit()
+        logger.info("Seeded initial global benchmarks.")
+
     db.close()
 
 if __name__ == "__main__":
