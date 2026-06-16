@@ -40,6 +40,22 @@ class AnalysisTask(Base):
     ai_advice = Column(String, nullable=True)
     created_at = Column(DateTime, default=get_utc_now)
 
+class GlobalBenchmark(Base):
+    __tablename__ = 'global_benchmarks'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    industry = Column(String, index=True)
+    platform = Column(String, index=True)
+    media_type = Column(String, index=True)
+
+    # Standard KPIs
+    scroll_stop_rate = Column(Float)
+    purchase_intent = Column(Float)
+    clarity_score = Column(Float)
+    viral_potential = Column(Float)
+    winning_probability = Column(Float)
+
+    last_updated = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
+
 class MarketingResult(Base):
     __tablename__ = 'marketing_results'
     id = Column(Integer, primary_key=True, autoincrement=True)
@@ -68,8 +84,29 @@ def init_db():
     if not db.query(Campaign).filter_by(name="Default Campaign").first():
         db.add(Campaign(name="Default Campaign"))
         db.commit()
+
+    # Seed Global Benchmarks
+    if not db.query(GlobalBenchmark).first():
+        benchmarks = [
+            GlobalBenchmark(
+                industry="D2C", platform="Meta", media_type="video",
+                scroll_stop_rate=25.5, purchase_intent=12.0, clarity_score=85.0, viral_potential=4.5, winning_probability=65.0
+            ),
+            GlobalBenchmark(
+                industry="SaaS", platform="LinkedIn", media_type="video",
+                scroll_stop_rate=18.0, purchase_intent=8.5, clarity_score=92.0, viral_potential=2.0, winning_probability=55.0
+            ),
+            GlobalBenchmark(
+                industry="Info Products", platform="TikTok", media_type="video",
+                scroll_stop_rate=35.0, purchase_intent=15.0, clarity_score=78.0, viral_potential=9.5, winning_probability=72.0
+            )
+        ]
+        db.add_all(benchmarks)
+        db.commit()
+        logger.info("Seeded initial global benchmarks.")
+
     db.close()
 
 if __name__ == "__main__":
     init_db()
-    print("Database Initialized.")
+    logger.info("Database Initialized.")
