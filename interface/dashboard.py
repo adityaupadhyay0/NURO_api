@@ -175,6 +175,45 @@ with tab1:
 
                     st.metric("Predicted Auction CPM", data.get("predicted_cpm", "$0.00"), help="Estimated cost per 1000 impressions based on segment competition.")
 
+                    # Benchmark Section
+                    if "benchmark_report" in data:
+                        b_report = data["benchmark_report"]
+                        if "error" not in b_report:
+                            st.divider()
+                            st.subheader("🌎 Global Performance Benchmarks")
+                            st.caption(f"Comparison Basis: {b_report['context']['matched_industry']} | {b_report['context']['matched_platform']} | {b_report['context']['matched_media']}")
+
+                            cols = st.columns(5)
+                            metrics_map = {
+                                "ScrollStopRate": "Scroll-Stop",
+                                "PurchaseIntent": "Purchase Intent",
+                                "Clarity": "Clarity Score",
+                                "ViralPotential": "Viral Potential",
+                                "WinningProbability": "Win Prob"
+                            }
+
+                            color_map = {
+                                "Elite": "#10b981", # Emerald
+                                "Above Average": "#3b82f6", # Blue
+                                "Average": "#64748b", # Gray
+                                "Below Average": "#f59e0b", # Orange
+                                "At Risk": "#ef4444" # Red
+                            }
+
+                            for i, (kpi, label) in enumerate(metrics_map.items()):
+                                rating = b_report["ratings"].get(kpi, "N/A")
+                                variance = b_report["variances"].get(kpi, 0)
+                                color = color_map.get(rating, "#64748b")
+
+                                with cols[i]:
+                                    st.markdown(f"""
+                                        <div style="text-align: center; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; background: white;">
+                                            <p style="margin:0; font-size: 0.8em; color: #64748b;">{label}</p>
+                                            <p style="margin:0; font-size: 1.1em; font-weight: bold; color: {color};">{rating}</p>
+                                            <p style="margin:0; font-size: 0.8em; color: {'#10b981' if variance >= 0 else '#ef4444'};">{variance:+.1f}% vs Avg</p>
+                                        </div>
+                                    """, unsafe_allow_html=True)
+
                     if "creative_fatigue" in data:
                         k1, k2, k3 = st.columns(3)
                         k1.metric("Fatigue Index", f"{data['creative_fatigue']['fatigue_index']:.1f}/100")
