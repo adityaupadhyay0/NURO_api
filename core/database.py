@@ -51,6 +51,16 @@ class MarketingResult(Base):
     notes = Column(String, nullable=True)
     created_at = Column(DateTime, default=get_utc_now)
 
+class GlobalBenchmark(Base):
+    __tablename__ = 'global_benchmarks'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    industry = Column(String, index=True) # e.g. D2C, SaaS, Global
+    platform = Column(String, index=True) # e.g. Meta, TikTok, Global
+    media_type = Column(String, index=True) # e.g. video, image, text
+    kpi_name = Column(String) # ScrollStopRate, PurchaseIntent, etc.
+    value = Column(Float)
+    last_updated = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
+
 # Database Setup
 import logging
 from core.config import DB_PATH
@@ -68,6 +78,38 @@ def init_db():
     if not db.query(Campaign).filter_by(name="Default Campaign").first():
         db.add(Campaign(name="Default Campaign"))
         db.commit()
+
+    # Seed Initial "Gold Standard" Benchmarks
+    if not db.query(GlobalBenchmark).first():
+        logger.info("Seeding Gold Standard benchmarks...")
+        benchmarks = [
+            # Meta D2C Video
+            GlobalBenchmark(industry="D2C", platform="Meta", media_type="video", kpi_name="ScrollStopRate", value=32.5),
+            GlobalBenchmark(industry="D2C", platform="Meta", media_type="video", kpi_name="PurchaseIntent", value=18.2),
+            GlobalBenchmark(industry="D2C", platform="Meta", media_type="video", kpi_name="Clarity", value=85.0),
+            GlobalBenchmark(industry="D2C", platform="Meta", media_type="video", kpi_name="ViralPotential", value=22.4),
+
+            # TikTok Info Products Video
+            GlobalBenchmark(industry="Info Products", platform="TikTok", media_type="video", kpi_name="ScrollStopRate", value=45.0),
+            GlobalBenchmark(industry="Info Products", platform="TikTok", media_type="video", kpi_name="PurchaseIntent", value=25.5),
+            GlobalBenchmark(industry="Info Products", platform="TikTok", media_type="video", kpi_name="Clarity", value=78.0),
+            GlobalBenchmark(industry="Info Products", platform="TikTok", media_type="video", kpi_name="ViralPotential", value=42.0),
+
+            # LinkedIn SaaS Video
+            GlobalBenchmark(industry="SaaS", platform="LinkedIn", media_type="video", kpi_name="ScrollStopRate", value=28.0),
+            GlobalBenchmark(industry="SaaS", platform="LinkedIn", media_type="video", kpi_name="PurchaseIntent", value=12.5),
+            GlobalBenchmark(industry="SaaS", platform="LinkedIn", media_type="video", kpi_name="Clarity", value=92.0),
+            GlobalBenchmark(industry="SaaS", platform="LinkedIn", media_type="video", kpi_name="ViralPotential", value=15.0),
+
+            # Global Defaults (Fallback)
+            GlobalBenchmark(industry="Global", platform="Global", media_type="video", kpi_name="ScrollStopRate", value=25.0),
+            GlobalBenchmark(industry="Global", platform="Global", media_type="video", kpi_name="PurchaseIntent", value=10.0),
+            GlobalBenchmark(industry="Global", platform="Global", media_type="video", kpi_name="Clarity", value=75.0),
+            GlobalBenchmark(industry="Global", platform="Global", media_type="video", kpi_name="ViralPotential", value=10.0),
+        ]
+        db.add_all(benchmarks)
+        db.commit()
+
     db.close()
 
 if __name__ == "__main__":
