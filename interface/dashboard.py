@@ -16,6 +16,12 @@ st.markdown("""
     .main { background-color: #f7f9fc; }
     .stMetric { background-color: #ffffff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
     .ai-card { background-color: #f0f9ff; padding: 25px; border-radius: 15px; border-left: 6px solid #0284c7; margin: 15px 0; font-size: 1.1em; color: #0c4a6e; }
+    .rating-badge { padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 0.85em; text-transform: uppercase; }
+    .rating-elite { background-color: #10b981; color: white; }
+    .rating-above { background-color: #3b82f6; color: white; }
+    .rating-average { background-color: #64748b; color: white; }
+    .rating-below { background-color: #f59e0b; color: white; }
+    .rating-atrisk { background-color: #ef4444; color: white; }
     .stTabs [data-baseweb="tab-list"] { gap: 30px; border-bottom: 2px solid #e2e8f0; }
     .stTabs [data-baseweb="tab"] { font-size: 16px; font-weight: 700; height: 60px; }
     </style>
@@ -168,10 +174,34 @@ with tab1:
                     st.metric("Winning Probability", f"{win_prob:.1f}%", help="Likelihood of this ad outperforming the platform average.")
 
                     c1, c2, c3, c4 = st.columns(4)
+                    b_report = data.get("benchmark_report")
+
+                    def get_rating_html(kpi_name):
+                        if not b_report: return ""
+                        rating = b_report["ratings"].get(kpi_name, "Average")
+                        variance = b_report["variance_pct"].get(kpi_name, 0)
+                        cls = "rating-average"
+                        if rating == "Elite": cls = "rating-elite"
+                        elif rating == "Above Average": cls = "rating-above"
+                        elif rating == "Below Average": cls = "rating-below"
+                        elif rating == "At Risk": cls = "rating-atrisk"
+                        return f'<br><span class="rating-badge {cls}">{rating} ({variance:+.1f}%)</span>'
+
                     c1.metric("Scroll-Stop Rate", f"{df['ScrollStopRate'].mean():.1f}%")
+                    c1.markdown(get_rating_html("ScrollStopRate"), unsafe_allow_html=True)
+
                     c2.metric("Purchase Intent", f"{df['PurchaseIntent'].mean():.1f}%")
+                    c2.markdown(get_rating_html("PurchaseIntent"), unsafe_allow_html=True)
+
                     c3.metric("Clarity Score", f"{df['Clarity'].mean():.1f}%")
+                    c3.markdown(get_rating_html("Clarity"), unsafe_allow_html=True)
+
                     c4.metric("Viral Potential", f"{df['ViralPotential'].mean():.1f}%")
+                    c4.markdown(get_rating_html("ViralPotential"), unsafe_allow_html=True)
+
+                    st.divider()
+                    if b_report:
+                        st.info(f"📊 **Global Performance Benchmarks:** Matched against **{b_report['context']['matched_industry']} / {b_report['context']['matched_platform']}** standards.")
 
                     st.metric("Predicted Auction CPM", data.get("predicted_cpm", "$0.00"), help="Estimated cost per 1000 impressions based on segment competition.")
 
