@@ -8,7 +8,7 @@ NeuroMark Pro 10x is built on a modular, multi-layered architecture designed for
 
 ### 🧠 Core Engine (`/core`)
 - **`neuro_engine.py`**: The "Heart." Integrates `facebook/tribev2` to simulate brain responses across 20,484 vertices. It handles trilateral media processing (Video, Audio, Text/URL) and maps neural signals to the Destrieux Surface Atlas.
-- **`database.py`**: The "Memory." SQLAlchemy-based persistence layer for Campaigns, Analysis Tasks, and Marketing Results.
+- **`database.py`**: The "Memory." SQLAlchemy-based persistence layer for Campaigns, Analysis Tasks, Global Benchmarks, and Marketing Results.
 
 ### 🤖 Multi-Agent Layer (`/agents`)
 Our "Brain" is not a single LLM, but a collaborative ecosystem of specialized agents built on **Gemini 2.0 Flash**:
@@ -20,6 +20,7 @@ Our "Brain" is not a single LLM, but a collaborative ecosystem of specialized ag
 
 ### ⚙️ Orchestration Layer (`/services`)
 - **`brain_orchestrator.py`**: The "Conductor." Coordinates communication between agents and ensures that raw neuro-data is translated into actionable marketing strategy.
+- **`benchmark_service.py`**: The "Scale." Provides hierarchical matching and performance rating against global industry standards.
 
 ### 🔒 Security & Auth Layer (`/core/auth.py`)
 - **JWT-Based Authentication**: OAuth2 with Password Flow.
