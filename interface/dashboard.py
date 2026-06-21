@@ -175,6 +175,34 @@ with tab1:
 
                     st.metric("Predicted Auction CPM", data.get("predicted_cpm", "$0.00"), help="Estimated cost per 1000 impressions based on segment competition.")
 
+                    # Global Benchmarks Section
+                    if "benchmark_report" in data:
+                        st.divider()
+                        st.subheader("🌐 Global Performance Benchmarks")
+                        b_report = data["benchmark_report"]
+
+                        st.info(f"Matched Benchmark: **{b_report['context']['industry']}** on **{b_report['context']['platform']}**")
+
+                        cols = st.columns(len(b_report["ratings"]))
+                        for i, (kpi, rating) in enumerate(b_report["ratings"].items()):
+                            variance = b_report["benchmarks"][kpi]["variance_pct"]
+
+                            # Color Coding
+                            color = "#64748b" # Average (Gray)
+                            if rating == "Elite": color = "#10b981"
+                            elif rating == "Above Average": color = "#3b82f6"
+                            elif rating == "Below Average": color = "#f59e0b"
+                            elif rating == "At Risk": color = "#ef4444"
+
+                            with cols[i]:
+                                st.markdown(f"""
+                                    <div style="background-color: {color}; padding: 10px; border-radius: 8px; color: white; text-align: center;">
+                                        <div style="font-size: 0.8em; opacity: 0.9;">{kpi}</div>
+                                        <div style="font-size: 1.2em; font-weight: bold;">{rating}</div>
+                                        <div style="font-size: 0.9em;">{variance:+.1f}% vs Avg</div>
+                                    </div>
+                                """, unsafe_allow_html=True)
+
                     if "creative_fatigue" in data:
                         k1, k2, k3 = st.columns(3)
                         k1.metric("Fatigue Index", f"{data['creative_fatigue']['fatigue_index']:.1f}/100")

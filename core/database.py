@@ -51,6 +51,16 @@ class MarketingResult(Base):
     notes = Column(String, nullable=True)
     created_at = Column(DateTime, default=get_utc_now)
 
+class GlobalBenchmark(Base):
+    __tablename__ = 'global_benchmarks'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    industry = Column(String, index=True)
+    platform = Column(String, index=True)
+    media_type = Column(String, index=True)
+    kpi_name = Column(String)
+    benchmark_value = Column(Float)
+    last_updated = Column(DateTime, default=get_utc_now)
+
 # Database Setup
 import logging
 from core.config import DB_PATH
@@ -68,6 +78,34 @@ def init_db():
     if not db.query(Campaign).filter_by(name="Default Campaign").first():
         db.add(Campaign(name="Default Campaign"))
         db.commit()
+
+    # Seed Global Benchmarks
+    if not db.query(GlobalBenchmark).first():
+        benchmarks = [
+            # Meta (D2C)
+            GlobalBenchmark(industry="D2C", platform="Meta", media_type="video", kpi_name="ScrollStopRate", benchmark_value=65.0),
+            GlobalBenchmark(industry="D2C", platform="Meta", media_type="video", kpi_name="PurchaseIntent", benchmark_value=45.0),
+            GlobalBenchmark(industry="D2C", platform="Meta", media_type="video", kpi_name="Clarity", benchmark_value=85.0),
+            GlobalBenchmark(industry="D2C", platform="Meta", media_type="video", kpi_name="WinningProbability", benchmark_value=70.0),
+
+            # TikTok (Info Products)
+            GlobalBenchmark(industry="Info Products", platform="TikTok", media_type="video", kpi_name="ScrollStopRate", benchmark_value=75.0),
+            GlobalBenchmark(industry="Info Products", platform="TikTok", media_type="video", kpi_name="ViralPotential", benchmark_value=80.0),
+
+            # LinkedIn (SaaS)
+            GlobalBenchmark(industry="SaaS", platform="LinkedIn", media_type="video", kpi_name="Clarity", benchmark_value=90.0),
+            GlobalBenchmark(industry="SaaS", platform="LinkedIn", media_type="video", kpi_name="PurchaseIntent", benchmark_value=55.0),
+
+            # Global Fallbacks
+            GlobalBenchmark(industry="Global", platform="Global", media_type="video", kpi_name="ScrollStopRate", benchmark_value=50.0),
+            GlobalBenchmark(industry="Global", platform="Global", media_type="video", kpi_name="PurchaseIntent", benchmark_value=35.0),
+            GlobalBenchmark(industry="Global", platform="Global", media_type="video", kpi_name="Clarity", benchmark_value=80.0),
+            GlobalBenchmark(industry="Global", platform="Global", media_type="video", kpi_name="WinningProbability", benchmark_value=50.0),
+        ]
+        db.add_all(benchmarks)
+        db.commit()
+        logger.info("Global Benchmarks seeded.")
+
     db.close()
 
 if __name__ == "__main__":
