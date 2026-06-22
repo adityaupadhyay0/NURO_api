@@ -161,6 +161,38 @@ with tab1:
                     df["timestamp"] = data["timestamps"]
 
                     st.subheader("🎯 Predictive Performance Summary")
+
+                    # Global Performance Benchmarks
+                    if "benchmark_report" in data:
+                        b_report = data["benchmark_report"]
+                        st.markdown(f"**Market Context:** {b_report['context']['matched_industry']} | {b_report['context']['matched_platform']} ({b_report['context']['matched_media']})")
+
+                        # Ratings Mapping (Color Coding)
+                        color_map = {
+                            "Elite": "#10b981", # Emerald
+                            "Above Average": "#3b82f6", # Blue
+                            "Average": "#64748b", # Gray
+                            "Below Average": "#f59e0b", # Orange
+                            "At Risk": "#ef4444" # Red
+                        }
+
+                        br_col1, br_col2, br_col3, br_col4, br_col5 = st.columns(5)
+
+                        kpis = ["ScrollStopRate", "PurchaseIntent", "Clarity", "ViralPotential", "WinningProbability"]
+                        cols = [br_col1, br_col2, br_col3, br_col4, br_col5]
+
+                        for kpi, col in zip(kpis, cols):
+                            if kpi in b_report["ratings"]:
+                                r_data = b_report["ratings"][kpi]
+                                col.markdown(f"""
+                                    <div style="background-color: {color_map.get(r_data['rating'], '#fff')}; padding: 10px; border-radius: 8px; color: white; text-align: center;">
+                                        <small>{kpi}</small><br>
+                                        <b>{r_data['rating']}</b><br>
+                                        <small>{r_data['variance_pct']:+.1f}% vs. Bench</small>
+                                    </div>
+                                """, unsafe_allow_html=True)
+                        st.divider()
+
                     k1, k2, k3, k4 = st.columns(4)
 
                     # Winning Probability Large Gauge
@@ -199,7 +231,8 @@ with tab1:
                     st.session_state.active_results = res
                 else:
                     st.error(f"Analysis Failed: {res.get('error')}")
-            except:
+            except Exception as e:
+                st.error(f"Error loading results: {str(e)}")
                 st.info("Loading results...")
         else:
             st.info("Upload content to unlock neurological insights.")
