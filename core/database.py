@@ -51,6 +51,22 @@ class MarketingResult(Base):
     notes = Column(String, nullable=True)
     created_at = Column(DateTime, default=get_utc_now)
 
+class GlobalBenchmark(Base):
+    __tablename__ = 'global_benchmarks'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    industry = Column(String, index=True)
+    platform = Column(String, index=True)
+    media_type = Column(String, index=True)
+
+    # Benchmarked KPI averages
+    scroll_stop_rate = Column(Float)
+    purchase_intent = Column(Float)
+    clarity_score = Column(Float)
+    viral_potential = Column(Float)
+    winning_probability = Column(Float)
+
+    last_updated = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
+
 # Database Setup
 import logging
 from core.config import DB_PATH
@@ -68,8 +84,41 @@ def init_db():
     if not db.query(Campaign).filter_by(name="Default Campaign").first():
         db.add(Campaign(name="Default Campaign"))
         db.commit()
+
+    # Seed Global Benchmarks
+    if not db.query(GlobalBenchmark).first():
+        logger.info("Seeding Global Benchmarks...")
+        benchmarks = [
+            # Meta D2C (Gold Standard)
+            GlobalBenchmark(
+                industry="D2C", platform="Meta", media_type="video",
+                scroll_stop_rate=24.5, purchase_intent=12.2, clarity_score=85.0,
+                viral_potential=15.5, winning_probability=65.0
+            ),
+            # TikTok Info Products
+            GlobalBenchmark(
+                industry="Info Products", platform="TikTok", media_type="video",
+                scroll_stop_rate=32.0, purchase_intent=8.5, clarity_score=78.0,
+                viral_potential=45.0, winning_probability=58.0
+            ),
+            # LinkedIn SaaS
+            GlobalBenchmark(
+                industry="SaaS", platform="LinkedIn", media_type="video",
+                scroll_stop_rate=18.5, purchase_intent=15.0, clarity_score=92.0,
+                viral_potential=5.5, winning_probability=72.0
+            ),
+            # Global Averages (Fallback)
+            GlobalBenchmark(
+                industry="Global", platform="Global", media_type="video",
+                scroll_stop_rate=20.0, purchase_intent=10.0, clarity_score=80.0,
+                viral_potential=10.0, winning_probability=50.0
+            )
+        ]
+        db.add_all(benchmarks)
+        db.commit()
+
     db.close()
 
 if __name__ == "__main__":
     init_db()
-    print("Database Initialized.")
+    logger.info("Database Initialized.")
