@@ -168,12 +168,36 @@ with tab1:
                     st.metric("Winning Probability", f"{win_prob:.1f}%", help="Likelihood of this ad outperforming the platform average.")
 
                     c1, c2, c3, c4 = st.columns(4)
-                    c1.metric("Scroll-Stop Rate", f"{df['ScrollStopRate'].mean():.1f}%")
-                    c2.metric("Purchase Intent", f"{df['PurchaseIntent'].mean():.1f}%")
-                    c3.metric("Clarity Score", f"{df['Clarity'].mean():.1f}%")
-                    c4.metric("Viral Potential", f"{df['ViralPotential'].mean():.1f}%")
+
+                    b_report = data.get("benchmark_report", {})
+
+                    def get_kpi_metric(name, key, col):
+                        val = df[key].mean()
+                        rating = b_report.get("ratings", {}).get(key)
+                        variance = b_report.get("variance", {}).get(key)
+
+                        color = "#64748b" # Default Gray
+                        if rating == "Elite": color = "#10b981" # Emerald
+                        elif rating == "Above Average": color = "#3b82f6" # Blue
+                        elif rating == "Below Average": color = "#f59e0b" # Orange
+                        elif rating == "At Risk": color = "#ef4444" # Red
+
+                        delta = f"{variance:+.1f}% vs Bench" if variance is not None else None
+
+                        with col:
+                            st.metric(name, f"{val:.1f}%", delta=delta)
+                            if rating:
+                                st.markdown(f"<span style='color:{color}; font-weight:bold; font-size:0.8em;'>● {rating.upper()}</span>", unsafe_allow_html=True)
+
+                    get_kpi_metric("Scroll-Stop Rate", "ScrollStopRate", c1)
+                    get_kpi_metric("Purchase Intent", "PurchaseIntent", c2)
+                    get_kpi_metric("Clarity Score", "Clarity", c3)
+                    get_kpi_metric("Viral Potential", "ViralPotential", c4)
 
                     st.metric("Predicted Auction CPM", data.get("predicted_cpm", "$0.00"), help="Estimated cost per 1000 impressions based on segment competition.")
+
+                    if b_report:
+                         st.info(f"📊 Benchmarked against: **{b_report['context'].get('matched_platform', 'Global')}** / **{b_report['context'].get('matched_industry', 'Global')}** standards.")
 
                     if "creative_fatigue" in data:
                         k1, k2, k3 = st.columns(3)

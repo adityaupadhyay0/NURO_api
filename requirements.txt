@@ -5,6 +5,7 @@ python-multipart
 streamlit
 requests
 pandas
+numpy
 matplotlib
 seaborn
 nilearn
@@ -16,4 +17,7 @@ beautifulsoup4
 google-generativeai
 sqlalchemy
 slowapi
+werkzeug
+passlib
+python-jose[cryptography]
 tribev2 @ git+https://github.com/facebookresearch/tribev2.git
